@@ -49,6 +49,7 @@ Two features, both off until you turn them on from the menu-bar icon. Your choic
 - Press ⌘+ (or ⌘=) and ⌘− to change the page zoom without resizing the panel.
 - ⌘[ and ⌘] go back and forward, as in a browser. If a sign-in page took you somewhere else, reopening the panel after 5 minutes or more returns to the chat.
 - Quick Chat windows share the same sign-in. **Sign Out of Quick Chat** clears their shared website data.
+- Click a chat image to view it in Quick Look. Press Space or Esc to close the preview. Option-click the image to use ChatGPT's viewer, including its Edit and Share controls.
 - Voice works; macOS asks for microphone access the first time.
 - It doesn't need the ChatGPT desktop app. If the new app isn't installed, the Show Mini options are simply unavailable and the rest works the same.
 

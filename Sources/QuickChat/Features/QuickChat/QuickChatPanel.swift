@@ -251,6 +251,7 @@ final class QuickChatController: NSObject {
         config.mediaTypesRequiringUserActionForPlayback = []
         config.userContentController.addUserScript(WKUserScript(
             source: Self.noAutocorrectScript, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        ImagePreview.shared.install(in: config.userContentController)
         let webView = QuickChatWebView(frame: .zero, configuration: config)
         webView.pageZoom = Self.pageZoom
         webView.customUserAgent = Self.safariUserAgent
