@@ -46,6 +46,7 @@ Two features, both off until you turn them on from the menu-bar icon. Your choic
 - Press ⌘N or choose **New Quick Chat Window** from the menu bar to open a separate conversation. ⌘W or the red close button closes the current window. Esc hides the group.
 - The panel is 420×560 by default, so chatgpt.com uses its compact layout. It is resizable; the size and position are remembered. The green title-bar button (or a title-bar double-click, or ⌘F) maximizes the panel to fill the screen, leaving the menu bar and Dock visible, and restores your size on a second click. ⌘O resets it to the default size.
 - Quick Chat windows stay on top and stay visible when you click elsewhere. Press ⇧⌘O for a new chat in the current window.
+- Press ⌘+ (or ⌘=) and ⌘− to change the page zoom without resizing the panel.
 - ⌘[ and ⌘] go back and forward, as in a browser. If a sign-in page took you somewhere else, reopening the panel after 5 minutes or more returns to the chat.
 - Quick Chat windows share the same sign-in. **Sign Out of Quick Chat** clears their shared website data.
 - Voice works; macOS asks for microphone access the first time.
