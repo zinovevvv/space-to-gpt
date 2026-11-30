@@ -207,6 +207,7 @@ final class QuickChatController: NSObject {
         panel.contentView = stack
 
         if let cascadeFrom {
+            panel.setFrame(cascadeFrom, display: false)
             place(panel, near: cascadeFrom)
         } else {
             panel.savedFrameName = QuickChatPanel.autosaveName
