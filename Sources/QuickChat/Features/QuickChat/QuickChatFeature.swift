@@ -47,8 +47,12 @@ final class QuickChatFeature: Feature {
 
     private func registerHotKey() throws {
         hotKey?.unregister()
-        hotKey = try GlobalHotKey(shortcut) { [weak self] in self?.chat.toggle() }
+        hotKey = try GlobalHotKey(shortcut) { [weak self] in self?.toggleWindows() }
     }
+
+    func showWindows() { chat.show() }
+
+    func toggleWindows() { chat.toggle() }
 
     // MARK: Menu
 

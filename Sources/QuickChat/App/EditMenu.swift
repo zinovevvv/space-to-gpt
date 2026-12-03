@@ -1,8 +1,7 @@
 import AppKit
 
-/// A main menu with the standard Edit commands. The app is menu-bar-only, so the menu is
-/// never shown, but AppKit routes ⌘C / ⌘V / ⌘X / ⌘A / ⌘Z through it to the focused view
-/// (e.g. Space to GPT's web view). Without it those shortcuts do nothing.
+/// A main menu with the standard Edit commands. AppKit routes ⌘C / ⌘V / ⌘X / ⌘A / ⌘Z
+/// through it to the focused view, including Space to GPT's web view.
 @MainActor
 enum EditMenu {
     static func install() {

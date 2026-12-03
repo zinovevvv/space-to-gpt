@@ -6,13 +6,16 @@ import AppKit
 final class FeatureManager {
     /// The single place where features are registered. Order = menu order.
     let features: [any Feature]
+    let chatPanel: QuickChatFeature
 
     init() {
         // Both features share the single owner of ChatGPT's Show Mini keymap entry.
         let showMini = ShowMiniController()
         self.showMini = showMini
+        let chatPanel = QuickChatFeature(showMini: showMini)
+        self.chatPanel = chatPanel
         features = [
-            QuickChatFeature(showMini: showMini), // core feature, listed first
+            chatPanel,
             DisableShowMiniFeature(showMini: showMini),
         ]
     }

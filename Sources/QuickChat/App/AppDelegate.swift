@@ -21,6 +21,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         manager.start()
     }
 
+    func applicationOpenUntitledFile(_ sender: NSApplication) -> Bool {
+        manager.chatPanel.showWindows()
+        return true
+    }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        manager.chatPanel.toggleWindows()
+        return false
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
         Log.app.info("QuickChat terminating; restoring ChatGPT state")
         manager.disableAll()

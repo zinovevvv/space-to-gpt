@@ -38,7 +38,8 @@ Space to GPT fills the gap the simple way: it shows chatgpt.com in a small float
 
 ## What it does
 
-Two features, both off until you turn them on from the menu-bar icon. Your choices are remembered.
+Click the Dock icon to open a chat or show existing windows. Click it again to hide them.
+Enable the global shortcut and other options from the menu-bar icon. Your choices are remembered.
 
 ### Space to GPT
 
@@ -113,7 +114,7 @@ It is a universal app (Apple silicon and Intel) and needs macOS 14 Sonoma or lat
    xattr -dr com.apple.quarantine "/Applications/Space to GPT.app"
    ```
 
-Space to GPT then lives in the menu bar (it has no Dock icon).
+Open chats from the Dock and manage shortcuts from the menu-bar icon.
 
 **Why the warning?** Space to GPT is open source and each release is built by GitHub Actions
 from the tagged source, but it isn't signed with an Apple Developer ID or notarized by Apple,

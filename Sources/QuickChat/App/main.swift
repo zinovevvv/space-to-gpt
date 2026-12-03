@@ -23,7 +23,7 @@ MainActor.assumeIsolated {
     let app = NSApplication.shared
     let delegate = AppDelegate()
     app.delegate = delegate
-    app.setActivationPolicy(.accessory) // menu-bar only (LSUIElement is also set in Info.plist)
+    app.setActivationPolicy(.regular)
     EditMenu.install()
     withExtendedLifetime(delegate) { app.run() }
 }
