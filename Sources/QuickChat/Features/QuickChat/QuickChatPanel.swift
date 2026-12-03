@@ -36,6 +36,7 @@ final class QuickChatController: NSObject {
     private let cascadeFrom: NSRect?
     private let initialRequest: URLRequest?
     var onNewWindow: (() -> Void)?
+    var onCycleWindows: (() -> Void)?
     var onOpenLinkInNewWindow: ((URLRequest) -> Void)?
     var onClose: (() -> Void)?
     var onCancel: (() -> Void)?
@@ -48,6 +49,7 @@ final class QuickChatController: NSObject {
     }
 
     var frame: NSRect? { panel?.frame }
+    var windowNumber: Int { panel?.windowNumber ?? 0 }
     var isVisibleOnActiveSpace: Bool { panel?.isVisible == true && panel?.isOnActiveSpace == true }
     var isFocused: Bool { panel?.isKeyWindow == true }
 
@@ -186,6 +188,7 @@ final class QuickChatController: NSObject {
         panel.onCancel = { [weak self] in self?.onCancel?() }
         panel.onClose = { [weak self] in self?.onClose?() }
         panel.onNewWindow = { [weak self] in self?.onNewWindow?() }
+        panel.onCycleWindows = { [weak self] in self?.onCycleWindows?() }
         panel.onBecomeKey = { [weak self] in self?.onFocus?() }
         panel.onGoBack = { [weak self] in self?.webView?.goBack() }
         panel.onGoForward = { [weak self] in self?.webView?.goForward() }
@@ -476,6 +479,7 @@ final class QuickChatPanel: NSPanel {
     var onCancel: (() -> Void)?
     var onClose: (() -> Void)?
     var onNewWindow: (() -> Void)?
+    var onCycleWindows: (() -> Void)?
     var onBecomeKey: (() -> Void)?
     var savedFrameName: String?
     var onResignKey: (() -> Void)?
@@ -706,6 +710,8 @@ final class QuickChatPanel: NSPanel {
             if !event.isARepeat { onNewWindow?() }
         case .close:
             if !event.isARepeat { close() }
+        case .cycleWindows:
+            if !event.isARepeat { onCycleWindows?() }
         }
         return true
     }

@@ -11,6 +11,12 @@ enum WindowCommandSelfTest {
             (kVK_ANSI_N, cmdKey, "B", nil),
             (kVK_ANSI_N, cmdKey | shiftKey, "Т", nil),
             (kVK_ANSI_N, cmdKey | optionKey, "N", nil),
+            (kVK_ANSI_Grave, cmdKey, "`", .cycleWindows),
+            (kVK_ANSI_Grave, cmdKey, "Ё", .cycleWindows),
+            (kVK_ISO_Section, cmdKey, "`", .cycleWindows),
+            (kVK_ANSI_N, cmdKey, "`", .cycleWindows),
+            (kVK_ANSI_Grave, cmdKey, "]", nil),
+            (kVK_ANSI_Grave, cmdKey | optionKey, "`", nil),
         ]
         var failures = 0
         for (code, modifiers, label, expected) in cases {

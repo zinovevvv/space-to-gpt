@@ -3,6 +3,7 @@ import Carbon.HIToolbox
 enum WindowCommand: String, Equatable {
     case newWindow = "New Window"
     case close = "Close"
+    case cycleWindows = "Cycle Windows"
 
     init?(shortcut: Shortcut) {
         guard shortcut.carbonModifiers == UInt32(cmdKey) else { return nil }
@@ -10,7 +11,9 @@ enum WindowCommand: String, Equatable {
         let code = Int(shortcut.keyCode)
         // Letter shortcuts follow Latin layouts, with a physical key fallback for other scripts.
         let isASCIILetter = key.utf8.count == 1 && key.utf8.contains { (97...122).contains($0) }
-        if key == "n" || (!isASCIILetter && code == kVK_ANSI_N) {
+        if key == "`" || (code == kVK_ANSI_Grave && (key == "ё" || key.isEmpty)) {
+            self = .cycleWindows
+        } else if key == "n" || (!isASCIILetter && code == kVK_ANSI_N) {
             self = .newWindow
         } else if key == "w" || (!isASCIILetter && code == kVK_ANSI_W) {
             self = .close

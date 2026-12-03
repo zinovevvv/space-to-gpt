@@ -38,6 +38,9 @@ final class QuickChatWindows {
         window.resetSizeShortcut = resetSizeShortcut
         window.maximizeShortcut = maximizeShortcut
         window.onNewWindow = { [weak self] in self?.openWindow() }
+        window.onCycleWindows = { [weak self, weak window] in
+            if let window { self?.cycleWindows(from: window) }
+        }
         window.onOpenLinkInNewWindow = { [weak self] request in self?.openWindow(request: request) }
         window.onCancel = { [weak self] in self?.hideAll() }
         window.onClose = { [weak self, weak window] in
@@ -55,6 +58,13 @@ final class QuickChatWindows {
         }
         windows.append(window)
         window.show()
+    }
+
+    private func cycleWindows(from current: QuickChatController) {
+        // Use a stable order: focusing a window moves it to the end of `windows`.
+        let visible = windows.filter(\.isVisibleOnActiveSpace).sorted { $0.windowNumber < $1.windowNumber }
+        guard visible.count > 1, let index = visible.firstIndex(where: { $0 === current }) else { return }
+        visible[(index + 1) % visible.count].focusIfVisible()
     }
 
     private func hideAll() {
