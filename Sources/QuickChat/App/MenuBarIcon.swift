@@ -1,7 +1,7 @@
 import AppKit
 
 /// The menu-bar glyph: the app icon's chat bubble with its sparkles cut out, as a template image.
-/// The shapes use the app icon's 1024-pt coordinates (scripts/make-icon.swift) so the two stay in step.
+/// The shapes use the original icon artwork's 1024-pt coordinates.
 enum MenuBarIcon {
     static func make() -> NSImage {
         let size = NSSize(width: 18, height: 18)

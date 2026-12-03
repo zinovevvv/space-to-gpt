@@ -1,10 +1,15 @@
 #!/bin/bash
-# Regenerates Resources/AppIcon.icns from scripts/make-icon.swift.
+# Packages the current PNG as a macOS icon, or imports a replacement PNG.
+# Usage: scripts/make-icon.sh [replacement.png]
 set -euo pipefail
+SOURCE="${1:-}"
+if [[ -n "${SOURCE}" && "${SOURCE}" != /* ]]; then
+  SOURCE="${PWD}/${SOURCE}"
+fi
 cd "$(dirname "$0")/.."
 WORK="$(mktemp -d)"
 trap 'rm -rf "${WORK}"' EXIT
-swift scripts/make-icon.swift "${WORK}/icon_1024.png"
+sips -s format png -z 1024 1024 "${SOURCE:-Resources/AppIcon-1024.png}" --out "${WORK}/icon_1024.png" >/dev/null
 SET="${WORK}/AppIcon.iconset"
 mkdir -p "${SET}"
 for s in 16 32 128 256 512; do
@@ -13,5 +18,7 @@ for s in 16 32 128 256 512; do
 done
 mkdir -p Resources
 iconutil -c icns "${SET}" -o Resources/AppIcon.icns
-cp "${WORK}/icon_1024.png" Resources/AppIcon-1024.png
+if [[ -n "${SOURCE}" ]]; then
+  cp "${WORK}/icon_1024.png" Resources/AppIcon-1024.png
+fi
 echo "==> Resources/AppIcon.icns"
