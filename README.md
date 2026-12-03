@@ -44,7 +44,7 @@ Two features, both off until you turn them on from the menu-bar icon. Your choic
 
 - A global shortcut (⌥Space by default; change it with **Change Shortcut…**) toggles all Space to GPT windows together. Hiding them preserves their size, position and conversation.
 - Press ⌘N or choose **New Space to GPT Window** from the menu bar to open a separate conversation at the size of the most recently focused Space to GPT window. ⌘W or the red close button closes the current window. Esc hides the group.
-- Press `` ⌘` `` to cycle through the visible Space to GPT windows.
+- Press `` ⌘` `` to cycle through the visible Space to GPT windows. Use the key above Tab and to the left of `1`, even if your layout gives it a different character.
 - The panel is 420×560 by default, so chatgpt.com uses its compact layout. It is resizable; the size and position are remembered. The green title-bar button (or a title-bar double-click, or ⌘F) maximizes the panel to fill the screen, leaving the menu bar and Dock visible, and restores your size on a second click. ⌘O resets it to the default size.
 - Space to GPT windows stay on top and stay visible when you click elsewhere. Press ⇧⌘O for a new chat in the current window.
 - Press ⌘+ (or ⌘=) and ⌘− to change the page zoom without resizing the panel.

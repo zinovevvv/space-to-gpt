@@ -529,7 +529,8 @@ final class QuickChatPanel: NSPanel {
         // .fullScreenNone: the full-screen behaviors are mutually exclusive and it cancels
         // .fullScreenAuxiliary (issue #7). As an auxiliary window it can't go full screen itself,
         // so the green button still only maximizes.
-        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .fullScreenDisallowsTiling]
+        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .fullScreenDisallowsTiling,
+                              .participatesInCycle]
         for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
             standardWindowButton(button)?.isHidden = !Self.trafficLights.contains(button)
         }

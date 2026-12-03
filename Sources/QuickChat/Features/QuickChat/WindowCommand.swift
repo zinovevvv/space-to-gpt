@@ -11,7 +11,8 @@ enum WindowCommand: String, Equatable {
         let code = Int(shortcut.keyCode)
         // Letter shortcuts follow Latin layouts, with a physical key fallback for other scripts.
         let isASCIILetter = key.utf8.count == 1 && key.utf8.contains { (97...122).contains($0) }
-        if key == "`" || (code == kVK_ANSI_Grave && (key == "ё" || key.isEmpty)) {
+        // The system window shortcut uses the physical key even when it types a different character.
+        if code == kVK_ANSI_Grave || key == "`" {
             self = .cycleWindows
         } else if key == "n" || (!isASCIILetter && code == kVK_ANSI_N) {
             self = .newWindow
