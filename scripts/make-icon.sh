@@ -1,5 +1,5 @@
 #!/bin/bash
-# Packages the vector source as a macOS icon, or imports replacement artwork.
+# Packages the SVG source as a macOS icon, or imports replacement artwork.
 # Usage: scripts/make-icon.sh [replacement.svg|replacement.png]
 set -euo pipefail
 SOURCE="${1:-}"
