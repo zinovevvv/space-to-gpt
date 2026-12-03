@@ -36,7 +36,7 @@ enum MenuBarIcon {
             return true
         }
         image.isTemplate = true
-        image.accessibilityDescription = "Quick Chat"
+        image.accessibilityDescription = "Space to GPT"
         return image
     }
 

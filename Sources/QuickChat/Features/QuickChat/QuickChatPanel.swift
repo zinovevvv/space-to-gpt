@@ -522,7 +522,7 @@ final class QuickChatPanel: NSPanel {
         super.init(contentRect: contentRect,
                    styleMask: [.titled, .closable, .resizable, .fullSizeContentView, .nonactivatingPanel],
                    backing: .buffered, defer: false)
-        title = "ChatGPT"
+        title = "Space to GPT"
         titleVisibility = .hidden
         titlebarAppearsTransparent = true
         // .fullScreenAuxiliary lets the panel show over another app's full-screen Space. Don't add

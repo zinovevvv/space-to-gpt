@@ -1,10 +1,10 @@
-APP_NAME := Quick Chat
+APP_NAME := Space to GPT
 APP      := build/$(APP_NAME).app
 PREFIX   ?= /Applications
 DEST     := $(PREFIX)/$(APP_NAME).app
 
 # Quit any running copy (any bundle id/location). SIGTERM makes the app restore ChatGPT's keymap.
-QUIT := pkill -x QuickChat && while pgrep -xq QuickChat; do sleep 0.2; done; true
+QUIT := pkill -x SpaceToGPT && while pgrep -xq SpaceToGPT; do sleep 0.2; done; true
 
 .PHONY: app build run install uninstall clean
 

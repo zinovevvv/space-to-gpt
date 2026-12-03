@@ -31,7 +31,7 @@ struct KeymapOverride {
         var key: String?
         /// Human-readable name for logs, e.g. "Show Mini".
         var displayName: String
-        /// Basename of the state file in Application Support/ChatGPTCompanion.
+        /// Basename of the state file in Application Support/SpaceToGPT.
         var stateName: String
     }
 
@@ -85,7 +85,7 @@ struct KeymapOverride {
     static func defaultStateURL(name: String) -> URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support")
-        return base.appendingPathComponent("ChatGPTCompanion/\(name).json") // pre-rename folder; holds keymap backups, keep
+        return base.appendingPathComponent("SpaceToGPT/\(name).json")
     }
 
     // MARK: Persisted state

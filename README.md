@@ -1,10 +1,10 @@
-# Quick Chat
+# Space to GPT
 
 **The ⌥Space chat bar we all loved in ChatGPT Classic, brought to the new ChatGPT app.**
 
 Press ⌥Space anywhere on your Mac, ask a quick question, and get a plain ChatGPT chat in a small floating panel: no agent task, and (for now) no Work or Codex usage.
 
-Quick Chat is a small menu-bar app for macOS. It works alongside the new ChatGPT desktop app (and frees ⌥Space from its Mini shortcut), but it doesn't need it: without any ChatGPT app installed, it runs on its own as a standalone quick chat.
+Space to GPT is a small menu-bar app for macOS. It works alongside the new ChatGPT desktop app (and frees ⌥Space from its Mini shortcut), but it doesn't need it: without any ChatGPT app installed, it runs on its own as a standalone quick chat.
 
 https://github.com/user-attachments/assets/794aeec5-806e-40d9-b5fb-b281d90393a4
 
@@ -24,7 +24,7 @@ That matters because, today, the two kinds of usage are metered differently. Wor
 
 #### Announced, not yet live (November 2026)
 
-OpenAI has told users (by email) that it plans to combine Chat and Work, and to replace the separate limits with one allowance shared by ChatGPT and Codex. Instant won't count against it. Neither change has a date yet. Once the shared allowance is live, only Instant answers in Quick Chat stay off it, and Quick Chat's main value becomes ⌥Space for a plain chat.
+OpenAI has told users (by email) that it plans to combine Chat and Work, and to replace the separate limits with one allowance shared by ChatGPT and Codex. Instant won't count against it. Neither change has a date yet. Once the shared allowance is live, only Instant answers in Space to GPT stay off it, and Space to GPT's main value becomes ⌥Space for a plain chat.
 
 Why not just keep using ChatGPT Classic? Its chat bar is great, but Classic is going away:
 
@@ -32,24 +32,24 @@ Why not just keep using ChatGPT Classic? Its chat bar is great, but Classic is g
 - **New features skip it.** OpenAI still ships model updates and bug fixes, but says new features may come only to the new app ([OpenAI: Moving to the new ChatGPT desktop app](https://help.openai.com/en/articles/20001276)). Classic hasn't had a new build since July 2026, and in daily use its chat bar has become flaky.
 - **It can't show Intelligent UI**, GPT-6's answers that mix text, visuals and interactive elements. In OpenAI's words: "The older ChatGPT desktop apps for macOS and Windows do not support these capabilities; use ChatGPT on the web instead." ([OpenAI: GPT-6 and other models in ChatGPT](https://help.openai.com/en/articles/20001354-gpt-6-and-other-models-in-chatgpt))
 
-Quick Chat *is* ChatGPT on the web, so you keep the ⌥Space chat bar after Classic retires and get every new web feature the day it ships.
+Space to GPT *is* ChatGPT on the web, so you keep the ⌥Space chat bar after Classic retires and get every new web feature the day it ships.
 
-Quick Chat fills the gap the simple way: it shows chatgpt.com in a small floating panel, so every message is a regular ChatGPT chat.
+Space to GPT fills the gap the simple way: it shows chatgpt.com in a small floating panel, so every message is a regular ChatGPT chat.
 
 ## What it does
 
 Two features, both off until you turn them on from the menu-bar icon. Your choices are remembered.
 
-### Quick Chat
+### Space to GPT
 
-- A global shortcut (⌥Space by default; change it with **Change Shortcut…**) toggles all Quick Chat windows together. Hiding them preserves their size, position and conversation.
-- Press ⌘N or choose **New Quick Chat Window** from the menu bar to open a separate conversation at the size of the most recently focused Quick Chat window. ⌘W or the red close button closes the current window. Esc hides the group.
-- Press `` ⌘` `` to cycle through the visible Quick Chat windows.
+- A global shortcut (⌥Space by default; change it with **Change Shortcut…**) toggles all Space to GPT windows together. Hiding them preserves their size, position and conversation.
+- Press ⌘N or choose **New Space to GPT Window** from the menu bar to open a separate conversation at the size of the most recently focused Space to GPT window. ⌘W or the red close button closes the current window. Esc hides the group.
+- Press `` ⌘` `` to cycle through the visible Space to GPT windows.
 - The panel is 420×560 by default, so chatgpt.com uses its compact layout. It is resizable; the size and position are remembered. The green title-bar button (or a title-bar double-click, or ⌘F) maximizes the panel to fill the screen, leaving the menu bar and Dock visible, and restores your size on a second click. ⌘O resets it to the default size.
-- Quick Chat windows stay on top and stay visible when you click elsewhere. Press ⇧⌘O for a new chat in the current window.
+- Space to GPT windows stay on top and stay visible when you click elsewhere. Press ⇧⌘O for a new chat in the current window.
 - Press ⌘+ (or ⌘=) and ⌘− to change the page zoom without resizing the panel.
 - ⌘[ and ⌘] go back and forward, as in a browser. If a sign-in page took you somewhere else, reopening the panel after 5 minutes or more returns to the chat.
-- Quick Chat windows share the same sign-in. **Sign Out of Quick Chat** clears their shared website data.
+- Space to GPT windows share the same sign-in. **Sign Out of Space to GPT** clears their shared website data.
 - Click a chat image to view it in Quick Look. Press Space or Esc to close the preview. Option-click the image to use ChatGPT's viewer, including its Edit and Share controls.
 - Voice works; macOS asks for microphone access the first time.
 - It doesn't need the ChatGPT desktop app. If the new app isn't installed, the Show Mini options are simply unavailable and the rest works the same.
@@ -67,7 +67,7 @@ chatgpt.com has built-in keyboard shortcuts, and they all reach the panel. Toget
 | ⇧⌘⌫ | Delete chat |
 | ⌘/ | Show all shortcuts (and change them) |
 
-These come from chatgpt.com's own **Keyboard shortcuts** dialog (⌘/), as of October 2026. Quick Chat handles the window commands above, ⌘O (reset the panel size), ⌘F (maximize or restore the panel), and ⌘[ and ⌘] (back and forward).
+These come from chatgpt.com's own **Keyboard shortcuts** dialog (⌘/), as of October 2026. Space to GPT handles the window commands above, ⌘O (reset the panel size), ⌘F (maximize or restore the panel), and ⌘[ and ⌘] (back and forward).
 
 ### Disable Show Mini Shortcut
 
@@ -75,7 +75,7 @@ Unbinds the new ChatGPT app's Show Mini shortcut (⌥Space by default). Mini its
 
 #### How it interacts with the ChatGPT app's shortcuts
 
-The new ChatGPT app reads its shortcuts from `~/.codex/keybindings.json` (or `$CODEX_HOME/keybindings.json`). To free ⌥Space, Quick Chat adds one entry there:
+The new ChatGPT app reads its shortcuts from `~/.codex/keybindings.json` (or `$CODEX_HOME/keybindings.json`). To free ⌥Space, Space to GPT adds one entry there:
 
 ```json
 {"command": "openAvatarOverlay", "key": null}
@@ -83,40 +83,39 @@ The new ChatGPT app reads its shortcuts from `~/.codex/keybindings.json` (or `$C
 
 This is the same "unbound" entry the ChatGPT app writes itself when it detects a shortcut clash.
 
-- **Automatic when shortcuts clash.** If Quick Chat's shortcut is the same as Show Mini's, Show Mini is unbound while Quick Chat is on, even if Disable Show Mini Shortcut is off.
-- **Restart needed.** ChatGPT reads this file only at launch. Quick Chat offers **Restart ChatGPT to Apply**; it never restarts ChatGPT on its own.
-- **Restored on quit.** Turning the features off, or quitting Quick Chat, puts your previous entry back (ChatGPT picks it up at its next restart). A backup in `~/Library/Application Support/ChatGPTCompanion/` restores it on the next launch if Quick Chat crashed.
-- If the keymap file isn't valid JSON, Quick Chat leaves it alone.
+- **Automatic when shortcuts clash.** If Space to GPT's shortcut is the same as Show Mini's, Show Mini is unbound while Space to GPT is on, even if Disable Show Mini Shortcut is off.
+- **Restart needed.** ChatGPT reads this file only at launch. Space to GPT offers **Restart ChatGPT to Apply**; it never restarts ChatGPT on its own.
+- **Restored on quit.** Turning the features off, or quitting Space to GPT, puts your previous entry back (ChatGPT picks it up at its next restart). A backup in `~/Library/Application Support/SpaceToGPT/` restores it on the next launch if Space to GPT crashed.
+- If the keymap file isn't valid JSON, Space to GPT leaves it alone.
 
 ## Install
 
-**Let an AI assistant walk you through it:** tell Claude, ChatGPT or another assistant
-*"Read https://github.com/shuaibird/Quick-Chat/blob/main/INSTALL.md and help me install Quick Chat."*
-[INSTALL.md](INSTALL.md) gives it step-by-step instructions for both options below.
+See [INSTALL.md](INSTALL.md) for step-by-step instructions. Quit Quick Chat before
+running Space to GPT so both apps do not compete for the same shortcut.
 
 ### Download (prebuilt)
 
-Get `Quick-Chat-<version>.zip` from the [latest release](https://github.com/shuaibird/Quick-Chat/releases/latest).
+When a prebuilt release is available, get `Space-to-GPT-<version>.zip` from the project’s Releases page.
 It is a universal app (Apple silicon and Intel) and needs macOS 14 Sonoma or later.
 
-1. Double-click the zip to unzip it, then drag **Quick Chat.app** into **Applications**.
+1. Double-click the zip to unzip it, then drag **Space to GPT.app** into **Applications**.
    Run it from Applications, not from Downloads.
-2. Open Quick Chat. The first time, macOS blocks it with
-   *"Apple could not verify 'Quick Chat' is free of malware…"*. Click **Done**.
+2. Open Space to GPT. The first time, macOS blocks it with
+   *"Apple could not verify 'Space to GPT' is free of malware…"*. Click **Done**.
 3. Open **System Settings → Privacy & Security**, scroll down to **Security**, and click
-   **Open Anyway** next to "Quick Chat was blocked…". Confirm with **Open Anyway** and your
+   **Open Anyway** next to "Space to GPT was blocked…". Confirm with **Open Anyway** and your
    login password. The button only appears for about an hour after the blocked launch;
    if it's gone, open the app again first.
 
    Or, in Terminal, after moving the app to Applications:
 
    ```sh
-   xattr -dr com.apple.quarantine "/Applications/Quick Chat.app"
+   xattr -dr com.apple.quarantine "/Applications/Space to GPT.app"
    ```
 
-Quick Chat then lives in the menu bar (it has no Dock icon).
+Space to GPT then lives in the menu bar (it has no Dock icon).
 
-**Why the warning?** Quick Chat is open source and each release is built by GitHub Actions
+**Why the warning?** Space to GPT is open source and each release is built by GitHub Actions
 from the tagged source, but it isn't signed with an Apple Developer ID or notarized by Apple,
 so macOS warns about it like any such app downloaded from the internet. (On macOS 15 and
 later, Control-click → Open no longer skips this.) If you'd rather not trust a prebuilt
@@ -125,10 +124,10 @@ binary, [build it yourself](#build-from-source).
 **Verify the download** (optional): download the matching `.sha256` file to the same folder, then
 
 ```sh
-cd ~/Downloads && shasum -a 256 -c Quick-Chat-<version>.zip.sha256
+cd ~/Downloads && shasum -a 256 -c Space-to-GPT-<version>.zip.sha256
 ```
 
-**Updating:** quit Quick Chat, replace the app in Applications with the new one, and repeat
+**Updating:** quit Space to GPT, replace the app in Applications with the new one, and repeat
 the Open Anyway step. See [Permissions](#permissions) for why macOS may ask for the
 microphone or camera again.
 
@@ -140,9 +139,8 @@ can work for single-architecture builds. If `swift build` fails there with "Unkn
 property list", install Xcode. Universal builds (`UNIVERSAL=1`) need Xcode.
 
 ```sh
-git clone https://github.com/shuaibird/Quick-Chat.git
-cd Quick-Chat
-make            # build and sign "build/Quick Chat.app"
+# In the Space to GPT source checkout:
+make            # build and sign "build/Space to GPT.app"
 make run        # build, quit any running copy, open it
 make install    # copy to /Applications (or: make install PREFIX=~/Applications)
 make uninstall  # remove it again
@@ -158,22 +156,22 @@ Build options (environment variables for `make` or `scripts/build-app.sh`):
 | `CODESIGN_IDENTITY` | first "Apple Development" identity, else ad-hoc | signing identity; `-` forces ad-hoc |
 | `UNIVERSAL=1` | off | build for arm64 and x86_64 |
 | `VERSION` | latest `v*` git tag, else `0.0.0-dev` | `CFBundleShortVersionString` |
-| `BUNDLE_ID` | `dev.shuaibird.quickchat` | bundle identifier |
+| `BUNDLE_ID` | `io.github.zinovevvv.spacetogpt` | bundle identifier |
 
 To test the keybindings code (uses temp files only): `QUICKCHAT_SELFTEST=keymap .build/debug/QuickChat`
 
 ### Permissions
 
-Quick Chat needs no Accessibility or Automation access. macOS asks for the **microphone**
+Space to GPT needs no Accessibility or Automation access. macOS asks for the **microphone**
 the first time you use voice, and for the **camera** if you take a photo or share video.
 
 Release builds, and local builds without an Apple Development certificate, are signed
 ad-hoc. macOS identifies an ad-hoc app by the hash of its code, so after every update or
-rebuild it treats Quick Chat as a new app and may ask again. To clear stale entries:
+rebuild it treats Space to GPT as a new app and may ask again. To clear stale entries:
 
 ```sh
-tccutil reset Microphone dev.shuaibird.quickchat
-tccutil reset Camera dev.shuaibird.quickchat
+tccutil reset Microphone io.github.zinovevvv.spacetogpt
+tccutil reset Camera io.github.zinovevvv.spacetogpt
 ```
 
 If you build from source, signing with a free Apple Development certificate
@@ -192,7 +190,7 @@ up automatically.
 **Downloads and camera.** Files you download (generated images, exports) are saved straight to ~/Downloads and shown in Finder. Camera capture asks for macOS camera access the first time. Some cases may still fail, such as the right-click "Download Image" item, and `alert()`/`confirm()` dialogs from the site aren't shown.
 
 **It depends on ChatGPT app internals.**
-- The Show Mini command id (`openAvatarOverlay`) is undocumented. A ChatGPT update may rename it, and the shortcut handling would stop working until Quick Chat is updated.
+- The Show Mini command id (`openAvatarOverlay`) is undocumented. A ChatGPT update may rename it, and the shortcut handling would stop working until Space to GPT is updated.
 - ChatGPT must restart before a shortcut change takes effect.
 
 **The usage benefit will narrow** once OpenAI's planned shared allowance goes live (see [Announced, not yet live](#announced-not-yet-live-november-2026)). Only Instant answers will stay off it.
@@ -201,19 +199,18 @@ up automatically.
 
 ## Privacy
 
-- Quick Chat has no servers, analytics or telemetry. The panel talks only to chatgpt.com and the sign-in provider you choose; other links open in your default browser.
-- Your sign-in session is stored locally in the app's web data. **Sign Out of Quick Chat** deletes it.
-- Nothing inside the ChatGPT app bundle is modified. The only file Quick Chat changes is the ChatGPT app's own `keybindings.json`, and it restores that file when you turn the features off or quit.
+- Space to GPT has no servers, analytics or telemetry. The panel talks only to chatgpt.com and the sign-in provider you choose; other links open in your default browser.
+- Your sign-in session is stored locally in the app's web data. **Sign Out of Space to GPT** deletes it.
+- Nothing inside the ChatGPT app bundle is modified. The only file Space to GPT changes is the ChatGPT app's own `keybindings.json`, and it restores that file when you turn the features off or quit.
 
 ## Not affiliated with OpenAI
 
-Quick Chat is an independent open-source project. It is not affiliated with, endorsed by or sponsored by OpenAI. ChatGPT is a trademark of OpenAI, used here only to describe what the app works with.
+Space to GPT is an independent project based on [Quick Chat](https://github.com/shuaibird/Quick-Chat) by shuaibird. It is not affiliated with, endorsed by or sponsored by OpenAI. ChatGPT is a trademark of OpenAI, used here only to describe what the app works with.
 
 ## Releasing (maintainers)
 
-The tag is the version. `git tag -a v0.1.0 -m "Quick Chat 0.1.0" && git push origin v0.1.0`
-triggers `.github/workflows/release.yml`. It builds a universal, ad-hoc-signed app,
-verifies it, and attaches `Quick-Chat-0.1.0.zip` and its `.sha256` to a GitHub release.
+Pushing a new version tag to the product repository triggers `.github/workflows/release.yml`. It builds a universal, ad-hoc-signed app,
+verifies it, and attaches `Space-to-GPT-0.1.0.zip` and its `.sha256` to a GitHub release.
 Tags with a `-` (e.g. `v0.2.0-beta.1`) become prereleases. To test without releasing, run
 the workflow manually (`gh workflow run release.yml -f version=0.1.0-test`); it uploads the
 zip as a workflow artifact.

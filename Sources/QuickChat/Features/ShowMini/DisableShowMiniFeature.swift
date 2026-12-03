@@ -3,10 +3,10 @@ import AppKit
 /// User toggle that unbinds ChatGPT's Show Mini keyboard shortcut through
 /// `ShowMiniController`. Show Mini itself stays usable from ChatGPT's UI.
 ///
-/// While Quick Chat uses Mini's shortcut, Mini is unbound regardless, so the checkbox
+/// While Space to GPT uses Mini's shortcut, Mini is unbound regardless, so the checkbox
 /// shows ticked and locked with a greyed status line explaining why. `isEnabled` still
 /// tracks only the user's own choice (`.userDisabled`), which is untouched by the lock
-/// and takes effect again once Quick Chat releases the shortcut.
+/// and takes effect again once Space to GPT releases the shortcut.
 @MainActor
 final class DisableShowMiniFeature: Feature {
     let id = "disableShowMini"
@@ -21,7 +21,7 @@ final class DisableShowMiniFeature: Feature {
         return "\(base) (\(keys))"
     }
 
-    /// Mini is unbound because Quick Chat uses the same shortcut.
+    /// Mini is unbound because Space to GPT uses the same shortcut.
     private var lockedByQuickChat: Bool { showMini.reasons.contains(.quickChatShortcut) }
 
     var isChecked: Bool { isEnabled || lockedByQuickChat }
@@ -35,19 +35,19 @@ final class DisableShowMiniFeature: Feature {
     }
 
     /// Nothing to toggle without ChatGPT; and unchecking couldn't restore Mini while
-    /// Quick Chat holds its shortcut.
+    /// Space to GPT holds its shortcut.
     var canToggle: Bool { chatGPTInstalled && !lockedByQuickChat }
 
     var statusText: String? {
         guard chatGPTInstalled else { return "ChatGPT app not installed" }
         guard lockedByQuickChat else { return nil }
-        guard let keys = showMini.userShortcutDescription else { return "On while Quick Chat uses this shortcut" }
-        return "On while Quick Chat uses \(keys)"
+        guard let keys = showMini.userShortcutDescription else { return "On while Space to GPT uses this shortcut" }
+        return "On while Space to GPT uses \(keys)"
     }
 
     /// "Restart ChatGPT to Apply / to Restore Show Mini" while the running ChatGPT still
     /// has an outdated keymap, shown on or off (turning off needs a restart too). While
-    /// Quick Chat holds Mini's shortcut it shows this item itself, so it appears only once.
+    /// Space to GPT holds Mini's shortcut it shows this item itself, so it appears only once.
     func menuItems() -> [NSMenuItem] {
         guard !lockedByQuickChat, let restart = showMini.restartMenuItem() else { return [] }
         return [restart]

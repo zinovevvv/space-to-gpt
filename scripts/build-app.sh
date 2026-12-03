@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Builds "build/Quick Chat.app" from the SwiftPM executable and codesigns it.
+# Builds "build/Space to GPT.app" from the SwiftPM executable and codesigns it.
 #
 # Environment overrides:
-#   BUNDLE_ID          CFBundleIdentifier            (default: dev.shuaibird.quickchat)
+#   BUNDLE_ID          CFBundleIdentifier            (default: io.github.zinovevvv.spacetogpt)
 #   VERSION            CFBundleShortVersionString    (default: latest git tag minus "v", else 0.0.0-dev)
 #   BUILD_NUMBER       CFBundleVersion               (default: git commit count, else 1)
 #   UNIVERSAL=1        build arm64 + x86_64 instead of the host architecture only
@@ -12,9 +12,9 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-APP_NAME="Quick Chat"
-EXECUTABLE="QuickChat" # SwiftPM product name
-BUNDLE_ID="${BUNDLE_ID:-dev.shuaibird.quickchat}"
+APP_NAME="Space to GPT"
+EXECUTABLE="SpaceToGPT"
+BUNDLE_ID="${BUNDLE_ID:-io.github.zinovevvv.spacetogpt}"
 VERSION="${VERSION:-$(git describe --tags --abbrev=0 2>/dev/null || true)}"
 VERSION="${VERSION#v}"
 VERSION="${VERSION:-0.0.0-dev}"
@@ -31,10 +31,11 @@ swift build ${SWIFT_FLAGS}
 BIN_DIR="$(swift build ${SWIFT_FLAGS} --show-bin-path)"
 
 echo "==> Assembling ${APP} (${BUNDLE_ID} ${VERSION} (${BUILD_NUMBER}))"
-rm -rf "${APP}" "build/Quick Chat for ChatGPT.app" # also drop the bundle built under the old name
+rm -rf "${APP}"
 mkdir -p "${APP}/Contents/MacOS" "${APP}/Contents/Resources"
-cp "${BIN_DIR}/${EXECUTABLE}" "${APP}/Contents/MacOS/${EXECUTABLE}"
+cp "${BIN_DIR}/QuickChat" "${APP}/Contents/MacOS/${EXECUTABLE}"
 cp Resources/AppIcon.icns "${APP}/Contents/Resources/AppIcon.icns" # regenerate with scripts/make-icon.sh
+cp LICENSE "${APP}/Contents/Resources/LICENSE"
 
 cat > "${APP}/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

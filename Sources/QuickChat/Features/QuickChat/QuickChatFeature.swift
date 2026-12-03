@@ -1,6 +1,6 @@
 import AppKit
 
-/// Quick Chat: a global shortcut (default ⌥Space, changeable) toggles a floating
+/// Space to GPT: a global shortcut (default ⌥Space, changeable) toggles a floating
 /// panel running chatgpt.com, in the spirit of ChatGPT Classic's companion chat.
 ///
 /// If the shortcut is the same as ChatGPT's Show Mini shortcut, Show Mini is unbound
@@ -8,7 +8,7 @@ import AppKit
 @MainActor
 final class QuickChatFeature: Feature {
     let id = "miniChat" // pre-rename id; persisted, keep
-    var title: String { "Quick Chat" }
+    var title: String { "Chat Panel" }
     private(set) var isEnabled = false
 
     private let log = Log.make("QuickChat")
@@ -57,11 +57,11 @@ final class QuickChatFeature: Feature {
     func menuItems() -> [NSMenuItem] {
         guard isEnabled else { return [] }
         var items: [NSMenuItem] = [
-            ActionMenuItem("New Quick Chat Window") { [weak self] in
+            ActionMenuItem("New Space to GPT Window") { [weak self] in
                 self?.chat.openWindow()
             },
             ActionMenuItem("Change Shortcut… (\(shortcut.displayString))") { [weak self] in self?.editShortcut() },
-            ActionMenuItem("Sign Out of Quick Chat") { [weak self] in self?.chat.signOut() },
+            ActionMenuItem("Sign Out of Space to GPT") { [weak self] in self?.chat.signOut() },
         ]
         if takesMiniShortcut, let restart = showMini.restartMenuItem() { items.insert(restart, at: 0) }
         return items
