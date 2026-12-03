@@ -1,6 +1,6 @@
 #!/bin/bash
-# Packages the current PNG as a macOS icon, or imports a replacement PNG.
-# Usage: scripts/make-icon.sh [replacement.png]
+# Packages the vector source as a macOS icon, or imports replacement artwork.
+# Usage: scripts/make-icon.sh [replacement.svg|replacement.png]
 set -euo pipefail
 SOURCE="${1:-}"
 if [[ -n "${SOURCE}" && "${SOURCE}" != /* ]]; then
@@ -9,7 +9,7 @@ fi
 cd "$(dirname "$0")/.."
 WORK="$(mktemp -d)"
 trap 'rm -rf "${WORK}"' EXIT
-sips -s format png -z 1024 1024 "${SOURCE:-Resources/AppIcon-1024.png}" --out "${WORK}/icon_1024.png" >/dev/null
+sips -s format png -z 1024 1024 "${SOURCE:-Resources/AppIcon.svg}" --out "${WORK}/icon_1024.png" >/dev/null
 SET="${WORK}/AppIcon.iconset"
 mkdir -p "${SET}"
 for s in 16 32 128 256 512; do
@@ -18,7 +18,5 @@ for s in 16 32 128 256 512; do
 done
 mkdir -p Resources
 iconutil -c icns "${SET}" -o Resources/AppIcon.icns
-if [[ -n "${SOURCE}" ]]; then
-  cp "${WORK}/icon_1024.png" Resources/AppIcon-1024.png
-fi
+cp "${WORK}/icon_1024.png" Resources/AppIcon-1024.png
 echo "==> Resources/AppIcon.icns"
