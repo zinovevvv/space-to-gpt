@@ -27,6 +27,7 @@ The prebuilt app is ad hoc signed. macOS may ask you to approve the downloaded a
 | Open another chat window | ⌘N or **New Space to GPT Window** in the menu bar. The new window inherits the current size. |
 | Cycle between open windows | Press ⌘ and the physical key above Tab, usually `` ` `` in the US layout. |
 | Start a new chat in the current window | ⇧⌘O |
+| Select files while ChatGPT is loading | Click **Attach Files…** or drop files on that row. You can type while the files wait for ChatGPT. |
 | Close the current window | ⌘W or the red close button |
 | Hide the windows | Esc |
 | Zoom the page | ⌘+ or ⌘= to zoom in, ⌘− to zoom out |
@@ -35,6 +36,8 @@ The prebuilt app is ad hoc signed. macOS may ask you to approve the downloaded a
 | Go back or forward | ⌘[ or ⌘] |
 | Preview a chat image | Click to open it in Quick Look. Option-click to use ChatGPT’s image viewer. |
 | Open a ChatGPT link in another window | Right-click it and choose **Open Link in New Window**. |
+
+When **Chat Panel** is enabled, Space to GPT loads the first chat window in the background.
 
 The windows share your sign-in. Hiding them preserves the open conversations and window positions. **Sign Out of Space to GPT** clears the app’s ChatGPT website data.
 

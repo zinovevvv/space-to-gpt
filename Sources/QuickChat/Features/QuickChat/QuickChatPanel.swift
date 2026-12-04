@@ -20,6 +20,8 @@ final class QuickChatController: NSObject {
     private let log = Log.make("QuickChat")
     private var panel: QuickChatPanel?
     private var webView: WKWebView?
+    private var attachments: QuickChatAttachments?
+    private(set) var isPreloaded = false
     private var previousApp: NSRunningApplication?
     /// When the panel was last shown / last lost key, and until when a Space switch may not
     /// take its focus (see `spaceDidChange()`).
@@ -63,7 +65,15 @@ final class QuickChatController: NSObject {
         didSet { panel?.maximizeShortcut = maximizeShortcut }
     }
 
+    func preload() {
+        guard panel == nil else { return }
+        isPreloaded = true
+        log.info("Preloading the first ChatGPT window")
+        _ = makePanel()
+    }
+
     func show(focused: Bool = true) {
+        isPreloaded = false
         let panel = self.panel ?? makePanel()
         let front = NSWorkspace.shared.frontmostApplication
         if front?.processIdentifier != ProcessInfo.processInfo.processIdentifier { previousApp = front }
@@ -167,6 +177,8 @@ final class QuickChatController: NSObject {
         let center = NSWorkspace.shared.notificationCenter
         workspaceObservers.forEach { center.removeObserver($0) }
         workspaceObservers.removeAll()
+        attachments?.clear()
+        attachments = nil
         panel?.onClose = nil
         panel?.close()
         webView?.stopLoading()
@@ -178,6 +190,7 @@ final class QuickChatController: NSObject {
     }
 
     func returnToChat() {
+        attachments?.clear()
         webView?.load(URLRequest(url: Self.chatURL))
     }
 
@@ -202,7 +215,10 @@ final class QuickChatController: NSObject {
 
         let header = DraggableView() // drag strip under the transparent title bar
         let webView = makeWebView()
-        let stack = NSStackView(views: [header, webView])
+        let attachments = QuickChatAttachments(
+            webView: webView, initialURL: initialRequest?.url ?? Self.chatURL)
+        self.attachments = attachments
+        let stack = NSStackView(views: [header, attachments, webView])
         stack.orientation = .vertical
         stack.spacing = 0
         stack.edgeInsets = NSEdgeInsets()
