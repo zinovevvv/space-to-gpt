@@ -57,6 +57,12 @@ jobs:
       - name: Build universal app (ad-hoc signed)
         run: UNIVERSAL=1 CODESIGN_IDENTITY=- ./scripts/build-app.sh
 
+      - name: Test window and keymap shortcuts
+        run: |
+          swift build
+          QUICKCHAT_SELFTEST=window-shortcuts .build/debug/QuickChat
+          QUICKCHAT_SELFTEST=keymap .build/debug/QuickChat
+
       - name: Verify bundle
         run: |
           shopt -s nullglob
@@ -65,6 +71,7 @@ jobs:
           APP="${apps[0]}"
           echo "APP=$APP" >> "$GITHUB_ENV"
           EXE="$APP/Contents/MacOS/$(plutil -extract CFBundleExecutable raw "$APP/Contents/Info.plist")"
+          cmp LICENSE "$APP/Contents/Resources/LICENSE"
 
           codesign --verify --strict --deep --verbose=2 "$APP"
           codesign -dv "$APP" 2>&1 | grep '^Signature=adhoc'

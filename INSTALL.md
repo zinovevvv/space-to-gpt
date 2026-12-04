@@ -1,186 +1,58 @@
-# Installing Space to GPT: guide for AI assistants
+# Install Space to GPT on Mac
 
-This file is written for an AI assistant (Claude, ChatGPT, Codex, Cursor, …) helping someone
-install Space to GPT. If you're a person, the [README](README.md#install) has the same steps.
+Space to GPT requires **macOS 14 Sonoma or later**. The prebuilt ZIP supports both Apple silicon and Intel Macs, so there is one download to choose.
 
-To use it, tell your assistant:
+## Download and open
 
-> Read the Space to GPT installation guide and help me install the app.
+1. Open the [latest GitHub release](https://github.com/zinovevvv/space-to-gpt/releases/latest). Under **Assets**, download `Space-to-GPT-<version>.zip`. The GitHub links named **Source code** are for building the app yourself.
+2. Double-click the ZIP and drag **Space to GPT.app** to **Applications**.
+3. Open the app from Applications. If macOS blocks it, go to **System Settings → Privacy & Security**, scroll to the security message for Space to GPT, and choose **Open Anyway**. Confirm the system dialog.
+4. Sign in to ChatGPT in the panel. Click the app’s icon in the Dock to show or hide its windows. To also use **⌥Space**, enable **Chat Panel** from the icon in the menu bar.
 
----
+**For an assistant helping with installation:** use the release asset above, verify its checksum, and explain any macOS confirmation to the user. Leave account sign-in and system permission dialogs to the user.
 
-## For the assistant
+### Verify the download
 
-Space to GPT is a macOS app that shows chatgpt.com in floating panels from the Dock or with
-⌥Space. Bundle id:
-`io.github.zinovevvv.spacetogpt`. App name on disk: `Space to GPT.app`.
-
-### Ground rules
-
-- **Explain before you act.** Say what each command does before running it, or before asking
-  the user to run it if you can't run commands yourself.
-- **Never** disable Gatekeeper system-wide (`spctl --master-disable`, `--global-disable`) and
-  never use `sudo`. Neither is needed.
-- Removing the quarantine flag from Space to GPT is the user's decision. Explain what it means
-  (step R4) and get a yes first.
-- Don't edit `~/.codex/keybindings.json` by hand. Space to GPT manages its own entry there.
-- If a step fails, show the user the exact error and use [Troubleshooting](#troubleshooting)
-  before trying anything else.
-
-### Step 0: check the Mac
+Download the matching `.zip.sha256` file into the same directory as the ZIP. From that directory, run the command below with the actual filename from the release.
 
 ```sh
-sw_vers -productVersion   # must be 14.0 or later
-uname -m                  # arm64 (Apple silicon) or x86_64 (Intel); both are supported
+shasum -a 256 -c Space-to-GPT-<version>.zip.sha256
 ```
 
-If macOS is older than 14, stop: Space to GPT won't run there.
+The result should say `OK`. If it does not, download the two files again.
 
-### Step 1: pick a path
+## Use the app
 
-Ask the user which they want, and recommend the first unless they say otherwise:
+- **Dock icon** or **⌥Space** when enabled opens a chat or shows the windows you already opened. Repeat to hide them.
+- **⌘N** opens another window. **⌘** plus the key above Tab cycles between windows. **⌘W** closes the current window. **Esc** hides the group.
+- **⇧⌘O** starts a new chat in the current window. **⌘+** and **⌘−** adjust its page zoom.
+- If the official ChatGPT app still opens with ⌥Space, use **Restart ChatGPT to Apply** in the Space to GPT menu when available, or set a different key with **Change Shortcut…**.
+- See the [full list of shortcuts](README.md#use).
 
-1. **Download the release** (recommended for most people): a few minutes, no developer tools.
-   macOS shows a one-time "could not verify" warning because the app isn't notarized.
-2. **Build from source**: for people who'd rather not run a prebuilt binary or who want to
-   change the code. Needs Xcode (or the Command Line Tools) and takes longer, but there's no
-   Gatekeeper warning.
+## Updates and macOS prompts
 
----
+To update, quit Space to GPT, download the new ZIP, and replace the app in **Applications**. Use **Open Anyway** again if prompted.
 
-## Path A: download the release
+The GitHub release is built from its version tag and signed ad hoc. It has no Apple Developer ID signature or notarization. macOS can ask again for permissions such as the microphone or camera after installing a new build.
 
-**R1. Download the latest zip and its checksum** from the product’s Releases page, if a
-prebuilt release is available. Put `Space-to-GPT-<version>.zip` and
-`Space-to-GPT-<version>.zip.sha256` in the same folder. Otherwise, use Path B.
+WebKit may also ask for access to **Space to GPT WebCrypto Master Key**. This is the app-specific key WebKit uses to protect locally stored web cryptographic keys. Because the ad hoc signature changes on rebuild, macOS can ask again after an update. You can choose **Deny**; a website feature that needs its stored key may then be unavailable.
 
-**R2. Verify the checksum:**
+## Build from source
 
-```sh
-shasum -a 256 -c Space-to-GPT-*.zip.sha256
-```
-
-It must print `OK`. If it doesn't, delete the files and stop; don't install a mismatched zip.
-
-**R3. Unzip and move to Applications.** If Space to GPT is already running (updating), quit it
-first: menu-bar icon → **Quit Space to GPT**, or `pkill -x SpaceToGPT`.
+Install Xcode or the Command Line Tools, then run:
 
 ```sh
-ditto -x -k Space-to-GPT-*.zip .
-rm -rf "/Applications/Space to GPT.app"
-mv "Space to GPT.app" /Applications/
-```
-
-The app must run from Applications, not Downloads.
-
-**R4. Get past Gatekeeper (one time per version).** Explain first: *the release is built by
-GitHub Actions from the public source, but it isn't signed with an Apple Developer ID or
-notarized, so macOS blocks the first launch.* Then offer two ways:
-
-- **Terminal (quicker).** With the user's OK:
-
-  ```sh
-  xattr -dr com.apple.quarantine "/Applications/Space to GPT.app"
-  open "/Applications/Space to GPT.app"
-  ```
-
-- **System Settings (no Terminal).** Walk the user through it:
-  1. Open **Space to GPT** from Applications. macOS says *"Apple could not verify 'Space to GPT' is
-     free of malware…"*. Click **Done**.
-  2. Open **System Settings → Privacy & Security**, scroll to **Security**, click
-     **Open Anyway** next to "Space to GPT was blocked…", then confirm with **Open Anyway** and
-     the login password.
-  3. The button only shows for about an hour after the blocked launch. If it's missing, open
-     the app once more and check again.
-
-  On macOS 15 and later, Control-click → Open no longer skips this.
-
-Then continue with [First run](#first-run).
-
----
-
-## Path B: build from source
-
-**B1. Check the toolchain:**
-
-```sh
-xcode-select -p
-swift --version   # needs Swift 6.0 or later
-```
-
-- If `xcode-select -p` fails, the user needs developer tools. Recommend installing **Xcode 16
-  or later** from the App Store (most reliable). The Command Line Tools
-  (`xcode-select --install`) are smaller and can work, but see the plist error under
-  Troubleshooting.
-- If Xcode is installed but `swift --version` reports an older compiler, the active developer
-  directory may be wrong; have the user pick the newer Xcode in Xcode → Settings → Locations
-  → Command Line Tools.
-- The first time Xcode is installed, it may need its license accepted: open Xcode once.
-
-**B2. Clone and build:**
-
-```sh
-# In the Space to GPT source checkout:
+git clone https://github.com/zinovevvv/space-to-gpt.git
+cd space-to-gpt
 make
-```
-
-This writes `build/Space to GPT.app`. The first build takes a minute or two.
-
-**B3. Install and open:**
-
-```sh
-make install                       # copies to /Applications and quits any running copy
+make install
 open "/Applications/Space to GPT.app"
 ```
 
-If the user can't write to /Applications, use `make install PREFIX=~/Applications` and open
-`~/Applications/Space to GPT.app` instead. Self-built apps aren't quarantined, so there's no
-Gatekeeper prompt.
+The build script uses an Apple Development signing identity when it finds one in your keychain. Use a consistent signing identity and bundle identifier for local rebuilds that should retain system permissions. For a universal build with Xcode, run `UNIVERSAL=1 make`.
 
-**Optional: keep microphone and camera grants across rebuilds.** If the user signed in to
-Xcode with an Apple ID (Xcode → Settings → Accounts), they have a free Apple Development
-certificate and the build script uses it automatically. Without one the app is signed ad-hoc,
-and macOS may ask for microphone access again after every rebuild.
+If your account cannot write to Applications, use `make install PREFIX=~/Applications` and open the app from there.
 
-**Updating later:** `git pull && make install` from the clone.
+## Remove the app
 
-Then continue with [First run](#first-run).
-
----
-
-## First run
-
-Tell the user:
-
-1. Open Space to GPT. Click its Dock icon to show a chat or hide the open chat windows.
-2. Turn on **Chat Panel** from the menu-bar icon to enable the global shortcut.
-3. Sign in once inside the panel. Email,
-   Apple or Microsoft sign-in are the most reliable; Google sign-in works today but Google may
-   block embedded browsers at any time.
-4. Press ⌘N for another window and ⌘W to close the current one. Press ⌥Space or Esc to hide all windows. **Change Shortcut…** in the menu picks another global key.
-5. **If the new ChatGPT desktop app is installed**, it also uses ⌥Space (for Show Mini).
-   Space to GPT frees that shortcut automatically while it uses it, and offers
-   **Restart ChatGPT to Apply**: ChatGPT only reads shortcut changes at launch. Space to GPT
-   never restarts ChatGPT on its own. Quitting Space to GPT restores the original shortcut.
-6. The first time the user speaks to ChatGPT, macOS asks for microphone access. Allow it.
-
-To launch it at login: **System Settings → General → Login Items → Open at Login → +**, then
-choose Space to GPT.
-
----
-
-## Troubleshooting
-
-| Symptom | Fix |
-| --- | --- |
-| "Space to GPT is damaged and can't be opened" | The zip was unpacked by a tool that broke the signature. Re-download, unzip with Finder or `ditto` (step R3), then do step R4. |
-| "Open Anyway" button not in Privacy & Security | It only shows for about an hour after a blocked launch. Open the app again, then look again. |
-| Nothing visible after opening | Click the Space to GPT icon in the Dock to show the chat windows. `pgrep -x SpaceToGPT` confirms it's running. |
-| ⌥Space does nothing | Turn on **Chat Panel** in the menu. If ChatGPT still grabs ⌥Space, choose **Restart ChatGPT to Apply**. Another app (Raycast, Alfred, input-source switching) may also own ⌥Space; pick a different shortcut with **Change Shortcut…**. |
-| `swift build` fails with "Unknown error parsing property list" | Happens with the Command Line Tools alone. Install Xcode and select it (B1). |
-| `UNIVERSAL=1 make` fails | Universal builds need full Xcode, and a normal `make` is fine for one Mac. |
-| `swift: command not found` / `xcrun: error: invalid active developer path` | Developer tools are missing; see B1. |
-| Microphone or camera keeps being asked for after an update | Expected for ad-hoc-signed builds. To clear stale entries: `tccutil reset Microphone io.github.zinovevvv.spacetogpt` and `tccutil reset Camera io.github.zinovevvv.spacetogpt`. |
-| Want to remove it | Quit from the menu (this restores ChatGPT's shortcut), then delete `/Applications/Space to GPT.app` (or `make uninstall` in a clone). To also clear settings: `defaults delete io.github.zinovevvv.spacetogpt` and `rm -rf ~/Library/Application\ Support/SpaceToGPT`. |
-
-When reporting an issue, include the macOS version, the install path, and the exact error.
+Quit Space to GPT from its menu so it can restore any shortcut it changed. Then move **Space to GPT.app** from Applications to the Trash.
