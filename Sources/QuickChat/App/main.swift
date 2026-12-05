@@ -24,6 +24,6 @@ MainActor.assumeIsolated {
     let delegate = AppDelegate()
     app.delegate = delegate
     app.setActivationPolicy(.regular)
-    EditMenu.install()
+    EditMenu.install(settingsTarget: delegate)
     withExtendedLifetime(delegate) { app.run() }
 }

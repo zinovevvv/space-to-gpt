@@ -7,6 +7,7 @@ final class FeatureManager {
     /// The single place where features are registered. Order = menu order.
     let features: [any Feature]
     let chatPanel: QuickChatFeature
+    let disableShowMini: DisableShowMiniFeature
 
     init() {
         // Both features share the single owner of ChatGPT's Show Mini keymap entry.
@@ -14,13 +15,17 @@ final class FeatureManager {
         self.showMini = showMini
         let chatPanel = QuickChatFeature(showMini: showMini)
         self.chatPanel = chatPanel
+        let disableShowMini = DisableShowMiniFeature(showMini: showMini)
+        self.disableShowMini = disableShowMini
         features = [
             chatPanel,
-            DisableShowMiniFeature(showMini: showMini),
+            disableShowMini,
         ]
     }
 
     private let showMini: ShowMiniController
+    func restartMenuItem() -> NSMenuItem? { showMini.restartMenuItem() }
+
     private let defaults = UserDefaults.standard
     private let log = Log.make("FeatureManager")
     private var signalSources: [DispatchSourceSignal] = []

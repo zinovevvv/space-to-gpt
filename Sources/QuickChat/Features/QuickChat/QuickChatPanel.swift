@@ -434,55 +434,6 @@ extension QuickChatController: WKUIDelegate, WKNavigationDelegate {
 
 }
 
-@MainActor
-private final class QuickChatDownloads: NSObject, WKDownloadDelegate {
-    static let shared = QuickChatDownloads()
-
-    private let log = Log.make("QuickChat")
-    private var downloadDestinations: [ObjectIdentifier: URL] = [:]
-
-    /// ~/Downloads/<name>, or "<name> 2", "<name> 3", … if that already exists (Finder-style).
-    private func uniqueDownloadURL(suggestedFilename: String) -> URL {
-        let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
-        var name = (suggestedFilename as NSString).lastPathComponent
-            .replacingOccurrences(of: ":", with: "-")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        if name.isEmpty || name.hasPrefix(".") { name = "download" + name }
-        let base = (name as NSString).deletingPathExtension
-        let ext = (name as NSString).pathExtension
-        var candidate = downloads.appendingPathComponent(name)
-        var n = 2
-        while downloadDestinations.values.contains(candidate) || FileManager.default.fileExists(atPath: candidate.path) {
-            let numbered = "\(base) \(n)" + (ext.isEmpty ? "" : ".\(ext)")
-            candidate = downloads.appendingPathComponent(numbered)
-            n += 1
-        }
-        return candidate
-    }
-
-
-    /// Saves straight to ~/Downloads under a unique name (like Safari): no modal sheet on the
-    /// floating panel, which may be hidden by the time a slow download asks for a destination.
-    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse,
-                  suggestedFilename: String, completionHandler: @escaping @MainActor (URL?) -> Void) {
-        let destination = uniqueDownloadURL(suggestedFilename: suggestedFilename)
-        downloadDestinations[ObjectIdentifier(download)] = destination
-        log.info("Downloading to \(destination.path, privacy: .public)")
-        completionHandler(destination)
-    }
-
-    func downloadDidFinish(_ download: WKDownload) {
-        guard let destination = downloadDestinations.removeValue(forKey: ObjectIdentifier(download)) else { return }
-        NSWorkspace.shared.activateFileViewerSelecting([destination])
-    }
-
-    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
-        downloadDestinations.removeValue(forKey: ObjectIdentifier(download))
-        log.error("Download failed: \(error.localizedDescription, privacy: .public)")
-        NSSound.beep()
-    }
-}
-
 // MARK: - Panel
 
 final class QuickChatPanel: NSPanel {
@@ -739,6 +690,9 @@ final class QuickChatPanel: NSPanel {
         if handleLocalShortcut(event) { return true }
         if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command {
             switch event.charactersIgnoringModifiers {
+            case ",":
+                (NSApp.delegate as? AppDelegate)?.showSettings()
+                return true
             case "[": onGoBack?(); return true
             case "]": onGoForward?(); return true
             default: break

@@ -4,12 +4,18 @@ import AppKit
 /// through it to the focused view, including Space to GPT's web view.
 @MainActor
 enum EditMenu {
-    static func install() {
+    static func install(settingsTarget: AppDelegate? = nil) {
         let main = NSMenu()
 
         let appItem = NSMenuItem()
         let appMenu = NSMenu()
         appMenu.addItem(withTitle: "Quit Space to GPT", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        if let settingsTarget {
+            let settings = NSMenuItem(title: "Settings…", action: #selector(AppDelegate.showSettings), keyEquivalent: ",")
+            settings.target = settingsTarget
+            appMenu.insertItem(settings, at: 0)
+            appMenu.insertItem(.separator(), at: 1)
+        }
         appItem.submenu = appMenu
         main.addItem(appItem)
 

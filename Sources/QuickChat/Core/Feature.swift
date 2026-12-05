@@ -22,10 +22,6 @@ protocol Feature: AnyObject {
     func enable() throws
     func disable()
 
-    /// Extra items shown (indented) under this feature's checkbox, e.g. "Set Shortcut…".
-    /// Called every time the menu opens. Use `ActionMenuItem` for closure-based actions.
-    func menuItems() -> [NSMenuItem]
-
     /// Optional one-line status shown (greyed, indented) under the feature's checkbox.
     /// Re-read every time the menu opens.
     var statusText: String? { get }
@@ -40,7 +36,6 @@ protocol Feature: AnyObject {
 }
 
 extension Feature {
-    func menuItems() -> [NSMenuItem] { [] }
     var statusText: String? { nil }
     var isChecked: Bool { isEnabled }
     var canToggle: Bool { true }

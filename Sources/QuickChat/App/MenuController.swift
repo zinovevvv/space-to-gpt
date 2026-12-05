@@ -1,15 +1,10 @@
 import AppKit
 
-/// Builds the status-item menu. Rebuilt every time it opens so feature state/status stay fresh.
-///
-/// Layout per feature:
-///   [✓] <feature.title>
-///         <feature.statusText>          (greyed, if non-nil)
-///         <feature.menuItems()...>      (indented)
 @MainActor
 final class MenuController: NSObject, NSMenuDelegate {
     let menu = NSMenu()
     private let manager: FeatureManager
+    private lazy var settings = SettingsOptions(manager: manager)
 
     init(manager: FeatureManager) {
         self.manager = manager
@@ -21,40 +16,24 @@ final class MenuController: NSObject, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) { rebuild() }
 
+    func showSettings() {
+        settings.refresh()
+        manager.chatPanel.showSettings(options: settings)
+    }
+
     private func rebuild() {
         menu.removeAllItems()
-
-        let header = NSMenuItem(title: "Space to GPT", action: nil, keyEquivalent: "")
-        header.isEnabled = false
-        menu.addItem(header)
+        let chat = manager.chatPanel
+        let action = chat.hasVisibleWindows ? "Hide Chat Windows" : "Show Chat Windows"
+        let title = chat.shortcutLabel.map { "\(action)    \($0)" } ?? action
+        menu.addItem(ActionMenuItem(title) { [weak chat] in chat?.toggleWindows() })
+        menu.addItem(ActionMenuItem("New Chat Window", keyEquivalent: "n") { [weak chat] in chat?.openWindow() })
         menu.addItem(.separator())
-
-        for (index, feature) in manager.features.enumerated() {
-            if index > 0 { menu.addItem(.separator()) }
-
-            let toggle = ActionMenuItem(feature.title) { [weak self] in
-                self?.manager.toggle(feature)
-            }
-            toggle.state = feature.isChecked ? .on : .off
-            toggle.isEnabled = feature.canToggle
-            menu.addItem(toggle)
-
-            if let status = feature.statusText {
-                let item = NSMenuItem(title: status, action: nil, keyEquivalent: "")
-                item.isEnabled = false
-                item.indentationLevel = 1
-                menu.addItem(item)
-            }
-
-            for item in feature.menuItems() {
-                item.indentationLevel = max(item.indentationLevel, 1)
-                menu.addItem(item)
-            }
-        }
-
+        menu.addItem(ActionMenuItem("Open Downloads Folder") { QuickChatDownloads.shared.openFolder() })
+        menu.addItem(ActionMenuItem("Settings…", keyEquivalent: ",") { [weak self] in self?.showSettings() })
+        if let restart = manager.restartMenuItem() { menu.addItem(restart) }
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit Space to GPT",
-                                action: #selector(NSApplication.terminate(_:)),
-                                keyEquivalent: ""))
+                                action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
     }
 }

@@ -16,8 +16,10 @@ final class QuickChatWindows {
         didSet { windows.forEach { $0.maximizeShortcut = maximizeShortcut } }
     }
 
+    var hasVisibleWindows: Bool { windows.contains(where: { $0.isVisibleOnActiveSpace }) }
+
     func toggle() {
-        if windows.contains(where: { $0.isVisibleOnActiveSpace }) {
+        if hasVisibleWindows {
             hideAll()
         } else {
             show()
@@ -99,11 +101,10 @@ final class QuickChatWindows {
         if keepsWindowPreloaded, windows.isEmpty { preloadFirstWindow() }
     }
 
-    func tearDown() {
+    func stopPreloading() {
         keepsWindowPreloaded = false
-        let closing = windows
-        windows.removeAll()
-        closing.forEach { $0.tearDown() }
+        guard let first = windows.first, first.isPreloaded else { return }
+        close(first)
     }
 
     func signOut() {

@@ -29,7 +29,7 @@ final class DisableShowMiniFeature: Feature {
     /// Whether the ChatGPT desktop app is installed. Uses LaunchServices (the same lookup
     /// `ChatGPTApp.launch()` relies on) plus a file check to drop stale entries for a
     /// deleted app. `~/.codex` is no signal: the Codex CLI shares it.
-    private var chatGPTInstalled: Bool {
+    var chatGPTInstalled: Bool {
         guard let url = ChatGPTApp.appURL else { return false }
         return FileManager.default.fileExists(atPath: url.path)
     }
@@ -43,14 +43,6 @@ final class DisableShowMiniFeature: Feature {
         guard lockedByQuickChat else { return nil }
         guard let keys = showMini.userShortcutDescription else { return "On while Space to GPT uses this shortcut" }
         return "On while Space to GPT uses \(keys)"
-    }
-
-    /// "Restart ChatGPT to Apply / to Restore Show Mini" while the running ChatGPT still
-    /// has an outdated keymap, shown on or off (turning off needs a restart too). While
-    /// Space to GPT holds Mini's shortcut it shows this item itself, so it appears only once.
-    func menuItems() -> [NSMenuItem] {
-        guard !lockedByQuickChat, let restart = showMini.restartMenuItem() else { return [] }
-        return [restart]
     }
 
     init(showMini: ShowMiniController) {
