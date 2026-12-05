@@ -20,6 +20,7 @@ final class QuickChatController: NSObject {
     private let log = Log.make("QuickChat")
     private var panel: QuickChatPanel?
     private var webView: WKWebView?
+    private var attachments: QuickChatAttachments?
     private(set) var isPreloaded = false
     private var previousApp: NSRunningApplication?
     /// When the panel was last shown / last lost key, and until when a Space switch may not
@@ -176,6 +177,8 @@ final class QuickChatController: NSObject {
         let center = NSWorkspace.shared.notificationCenter
         workspaceObservers.forEach { center.removeObserver($0) }
         workspaceObservers.removeAll()
+        attachments?.clear()
+        attachments = nil
         panel?.onClose = nil
         panel?.close()
         webView?.stopLoading()
@@ -187,6 +190,7 @@ final class QuickChatController: NSObject {
     }
 
     func returnToChat() {
+        attachments?.clear()
         webView?.load(URLRequest(url: Self.chatURL))
     }
 
@@ -209,8 +213,11 @@ final class QuickChatController: NSObject {
         panel.resetSizeShortcut = resetSizeShortcut
         panel.maximizeShortcut = maximizeShortcut
 
-        let header = DraggableView() // drag strip under the transparent title bar
         let webView = makeWebView()
+        let attachmentControls = QuickChatAttachments(
+            webView: webView, initialURL: initialRequest?.url ?? Self.chatURL)
+        attachments = attachmentControls
+        let header = DraggableView(attachments: attachmentControls)
         let stack = NSStackView(views: [header, webView])
         stack.orientation = .vertical
         stack.spacing = 0
@@ -697,6 +704,32 @@ final class QuickChatPanel: NSPanel {
 
 /// Header strip that drags the window; a double-click on it acts like one on the title bar.
 private final class DraggableView: NSView {
+    private let attachments: QuickChatAttachments
+
+    init(attachments: QuickChatAttachments) {
+        self.attachments = attachments
+        super.init(frame: .zero)
+        registerForDraggedTypes([.fileURL])
+        attachments.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(attachments)
+        NSLayoutConstraint.activate([
+            attachments.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+            attachments.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 70),
+            attachments.centerYAnchor.constraint(equalTo: centerYAnchor),
+        ])
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
+    override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        attachments.draggingEntered(sender)
+    }
+
+    override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
+        attachments.performDragOperation(sender)
+    }
+
     override var mouseDownCanMoveWindow: Bool { true }
 
     override func mouseDown(with event: NSEvent) {

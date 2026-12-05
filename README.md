@@ -26,6 +26,7 @@ The prebuilt app is ad hoc signed. macOS may ask you to approve the downloaded a
 | Show or hide all chat windows | Click the Dock icon, or press ⌥Space with **Enable Global Shortcut** turned on. If no windows are open, this opens one. |
 | Open another chat window | ⌘N or **New Chat Window** in the menu bar. The new window inherits the current size. |
 | Cycle between open windows | Press ⌘ and the physical key above Tab, usually `` ` `` in the US layout. |
+| Select files while ChatGPT is loading | Click the paperclip in the title bar or drop files onto the title bar. They wait there until ChatGPT can accept them. |
 | Start a new chat in the current window | ⇧⌘O |
 | Close the current window | ⌘W or the red close button |
 | Hide the windows | Esc |
