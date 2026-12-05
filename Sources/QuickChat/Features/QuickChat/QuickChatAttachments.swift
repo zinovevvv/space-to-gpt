@@ -5,6 +5,12 @@ import WebKit
 /// Holds files selected before the site's upload control is available.
 @MainActor
 final class QuickChatAttachments: NSStackView {
+    // ChatGPT's markdown composer has no ID. The legacy editor still uses prompt-textarea.
+    static let editorSelector = """
+        form[data-chatgpt-composer] [data-composer-markdown][contenteditable="true"],
+        #prompt-textarea[contenteditable="true"]
+        """
+
     private weak var webView: WKWebView?
     private let initialURL: URL
     private var files: [URL] = []
@@ -278,15 +284,21 @@ final class QuickChatAttachments: NSStackView {
         guard let webView else { return false }
         var parameters = arguments
         parameters["expectedURL"] = route.absoluteString
+        parameters["editorSelector"] = Self.editorSelector
         let result = try await webView.callAsyncJavaScript("""
             const here = new URL(location.href);
             here.hash = '';
             if (here.href !== expectedURL) return false;
-            const editor = document.querySelector('#prompt-textarea');
-            const upload = editor?.getClientRects().length && editor.isContentEditable
-                ? (editor.closest('form') ?? editor.closest('[data-type="unified-composer"]')) : null;
-            const inputs = [...(upload?.querySelectorAll('input[type=file]:not(:disabled)') ?? [])];
-            const picker = upload?.querySelector('button[data-testid="composer-plus-btn"]:not(:disabled)');
+            const editor = [...document.querySelectorAll(editorSelector)].find(node =>
+                node.isContentEditable && node.getClientRects().length
+            );
+            const upload = editor?.closest('form[data-chatgpt-composer]') ??
+                editor?.closest('form, [data-type="unified-composer"]');
+            const inputs = [...(upload?.querySelectorAll('input[type=file]:not(:disabled):not([capture])') ?? [])];
+            const picker = upload?.querySelector(
+                'button[data-testid="composer-plus-btn"]:not(:disabled), ' +
+                '[data-composer-leading-controls] button[aria-label="Add files and more"]:not(:disabled)'
+            );
             \(body)
             """, arguments: parameters, contentWorld: .defaultClient)
         return result as? Bool == true

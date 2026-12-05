@@ -303,8 +303,11 @@ final class QuickChatController: NSObject {
     """
 
     private func focusComposer() {
-        // Best effort: chatgpt.com's composer is a contenteditable #prompt-textarea.
-        webView?.evaluateJavaScript("document.querySelector('#prompt-textarea')?.focus()")
+        webView?.callAsyncJavaScript("""
+            [...document.querySelectorAll(selector)].find(node =>
+                node.isContentEditable && node.getClientRects().length
+            )?.focus();
+            """, arguments: ["selector": QuickChatAttachments.editorSelector], in: nil, in: .defaultClient)
     }
 
     /// chatgpt.com or a subdomain of it (not e.g. "notchatgpt.com").
