@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import WebKit
 
 /// Floating Quick Chat in the spirit of ChatGPT Classic's companion chat: chatgpt.com in a
@@ -205,6 +206,7 @@ final class QuickChatController: NSObject {
         panel.onBecomeKey = { [weak self] in self?.onFocus?() }
         panel.onGoBack = { [weak self] in self?.webView?.goBack() }
         panel.onGoForward = { [weak self] in self?.webView?.goForward() }
+        panel.onPasteAttachment = { [weak self] in self?.attachments?.pasteAttachment() ?? false }
         panel.onResignKey = { [weak self] in
             self?.lostKeyAt = .now
             self?.reclaimFocusIfKept()
@@ -453,6 +455,7 @@ final class QuickChatPanel: NSPanel {
     /// ⌘[ / ⌘] while the panel is key: the browsers' Back and Forward.
     var onGoBack: (() -> Void)?
     var onGoForward: (() -> Void)?
+    var onPasteAttachment: (() -> Bool)?
 
     override func becomeKey() {
         super.becomeKey()
@@ -662,7 +665,8 @@ final class QuickChatPanel: NSPanel {
     /// Catches the panel's local shortcuts before the web view sees them. Done here rather
     /// than in `performKeyEquivalent` so combos without ⌘ (e.g. ⌥R, F5) work too.
     override func sendEvent(_ event: NSEvent) {
-        if event.type == .keyDown, handleWindowCommand(event) || handleLocalShortcut(event) { return }
+        if event.type == .keyDown,
+           handleAttachmentPaste(event) || handleWindowCommand(event) || handleLocalShortcut(event) { return }
         super.sendEvent(event)
     }
 
@@ -684,10 +688,18 @@ final class QuickChatPanel: NSPanel {
         return true
     }
 
+    private func handleAttachmentPaste(_ event: NSEvent) -> Bool {
+        guard attachedSheet == nil,
+              event.modifierFlags.intersection([.command, .option, .control, .shift]) == .command else { return false }
+        let key = event.charactersIgnoringModifiers?.lowercased() ?? ""
+        let isLatinLetter = key.utf8.count == 1 && key.utf8.contains { (97...122).contains($0) }
+        guard key == "v" || (!isLatinLetter && event.keyCode == kVK_ANSI_V) else { return false }
+        return onPasteAttachment?() ?? false
+    }
+
     /// Handle window and navigation shortcuts before the web view claims the key equivalent.
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if handleWindowCommand(event) { return true }
-        if handleLocalShortcut(event) { return true }
+        if handleAttachmentPaste(event) || handleWindowCommand(event) || handleLocalShortcut(event) { return true }
         if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command {
             switch event.charactersIgnoringModifiers {
             case ",":

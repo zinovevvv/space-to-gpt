@@ -8,11 +8,12 @@ final class QuickChatAttachments: NSStackView {
     private weak var webView: WKWebView?
     private let initialURL: URL
     private var files: [URL] = []
+    private var temporaryFiles: Set<URL> = []
     private var destination: URL?
     private var transfer: Task<Void, Never>?
     private var picker: NSOpenPanel?
     private let status = NSTextField(labelWithString: "")
-    private let attach = NSButton()
+    private let attach = AttachmentButton()
     private let cancel = NSButton()
 
     init(webView: WKWebView, initialURL: URL) {
@@ -25,7 +26,7 @@ final class QuickChatAttachments: NSStackView {
 
         configure(attach, symbol: "paperclip", label: "Attach Files…", action: #selector(chooseFiles))
         configure(cancel, symbol: "xmark.circle", label: "Clear Pending Attachments", action: #selector(clear))
-        attach.toolTip = "Attach files or drop them on the title bar"
+        attach.toolTip = "Attach files, paste with ⌘V, or drop files on the title bar"
         status.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
         status.textColor = .secondaryLabelColor
         status.lineBreakMode = .byTruncatingMiddle
@@ -66,17 +67,50 @@ final class QuickChatAttachments: NSStackView {
         }
     }
 
+    func pasteAttachment(from pasteboard: NSPasteboard = .general) -> Bool {
+        guard let route = currentDestination else { return false }
+        if enqueue(fileURLs(from: pasteboard), for: route) { return true }
+
+        // Rich text can offer an image preview along with the text. Leave that paste to WebKit.
+        let textFormats: [NSPasteboard.PasteboardType] = [.string, .rtf, .rtfd, .html]
+        guard pasteboard.availableType(from: textFormats) == nil else { return false }
+        let jpeg = NSPasteboard.PasteboardType(UTType.jpeg.identifier)
+        let pdf = NSPasteboard.PasteboardType(UTType.pdf.identifier)
+        let formats: [(NSPasteboard.PasteboardType, String)] = [(.png, "png"), (jpeg, "jpg"), (pdf, "pdf"), (.tiff, "png")]
+        guard let (type, ext) = formats.first(where: { pasteboard.types?.contains($0.0) == true }),
+              let bytes = pasteboard.data(forType: type) else { return false }
+        let data = type == .tiff ? NSBitmapImageRep(data: bytes)?.representation(using: .png, properties: [:]) : bytes
+        guard let data, !data.isEmpty else { return false }
+
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let name = ext == "pdf" ? "Pasted document" : "Pasted image"
+        let file = folder.appendingPathComponent(name).appendingPathExtension(ext)
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false,
+                                                    attributes: [.posixPermissions: 0o700])
+            try data.write(to: file, options: .atomic)
+            if enqueue([file], for: route) {
+                temporaryFiles.insert(file)
+                return true
+            }
+        } catch {
+            updateStatus("Couldn’t prepare the clipboard attachment")
+        }
+        try? FileManager.default.removeItem(at: folder)
+        return false
+    }
+
     override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
-        currentDestination != nil && !draggedFiles(sender).isEmpty ? .copy : []
+        currentDestination != nil && !fileURLs(from: sender.draggingPasteboard).isEmpty ? .copy : []
     }
 
     override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
         guard let route = currentDestination else { return false }
-        return enqueue(draggedFiles(sender), for: route)
+        return enqueue(fileURLs(from: sender.draggingPasteboard), for: route)
     }
 
-    private func draggedFiles(_ sender: any NSDraggingInfo) -> [URL] {
-        sender.draggingPasteboard.readObjects(
+    private func fileURLs(from pasteboard: NSPasteboard) -> [URL] {
+        pasteboard.readObjects(
             forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
     }
 
@@ -89,6 +123,7 @@ final class QuickChatAttachments: NSStackView {
         if destination != route { clear() }
         destination = route
         for file in regularFiles where !files.contains(file) { files.append(file) }
+        attach.setWaiting(true)
         updateStatus("Waiting for ChatGPT")
         startTransfer()
         return true
@@ -98,11 +133,16 @@ final class QuickChatAttachments: NSStackView {
         transfer?.cancel()
         files.removeAll()
         destination = nil
+        for file in temporaryFiles { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
+        temporaryFiles.removeAll()
+        attach.setWaiting(false)
         updateStatus("")
     }
 
     private var currentDestination: URL? {
-        guard var url = URLComponents(url: webView?.url ?? initialURL, resolvingAgainstBaseURL: false),
+        let document = webView?.url
+        let target = document?.absoluteString == "about:blank" ? initialURL : (document ?? initialURL)
+        guard var url = URLComponents(url: target, resolvingAgainstBaseURL: false),
               url.scheme == "https", ["chatgpt.com", "www.chatgpt.com"].contains(url.host),
               url.port == nil, url.user == nil, !url.path.hasPrefix("/auth") else { return nil }
         url.fragment = nil
@@ -123,10 +163,12 @@ final class QuickChatAttachments: NSStackView {
 
     private func startTransfer() {
         guard transfer == nil, let route = destination, !files.isEmpty else { return }
+        attach.setWaiting(true)
         transfer = Task { [weak self] in
             guard let self else { return }
             defer {
                 transfer = nil
+                attach.setWaiting(false)
                 if Task.isCancelled, destination != nil, !files.isEmpty { startTransfer() }
             }
             await deliver(to: route)
@@ -134,21 +176,24 @@ final class QuickChatAttachments: NSStackView {
     }
 
     private func deliver(to route: URL) async {
-        let deadline = ContinuousClock.now + .seconds(20)
+        let deadline = ContinuousClock.now + .seconds(60)
         while !Task.isCancelled, let file = files.first {
             guard currentDestination == route else {
-                files.removeAll()
-                destination = nil
+                clear()
                 updateStatus("Attachments cleared after the chat changed")
                 return
             }
             do {
-                if try await page("return !!upload && (inputs.length > 0 || !!picker);", route: route) {
+                let ready = try? await page("return !!upload && (inputs.length > 0 || !!picker);", route: route)
+                if ready == true {
                     try Task.checkCancellation()
                     updateStatus("Handing off to ChatGPT")
                     if try await send(file, to: route) {
                         guard !Task.isCancelled else { return }
                         files.removeFirst()
+                        if temporaryFiles.remove(file) != nil {
+                            try? FileManager.default.removeItem(at: file.deletingLastPathComponent())
+                        }
                         updateStatus(files.isEmpty ? "" : "Waiting for ChatGPT")
                         continue
                     }
@@ -159,8 +204,7 @@ final class QuickChatAttachments: NSStackView {
             } catch {
                 guard !Task.isCancelled else { return }
                 if currentDestination != route {
-                    files.removeAll()
-                    destination = nil
+                    clear()
                     updateStatus("Attachments cleared after the chat changed")
                 } else {
                     updateStatus("Couldn’t attach automatically. Use + in ChatGPT")
@@ -246,5 +290,50 @@ final class QuickChatAttachments: NSStackView {
             \(body)
             """, arguments: parameters, contentWorld: .defaultClient)
         return result as? Bool == true
+    }
+}
+
+
+/// Animates a highlight through the paperclip without changing the title-bar layout.
+private final class AttachmentButton: NSButton {
+    private let highlight = CALayer()
+    private let sweep = CAGradientLayer()
+
+    override func layout() {
+        super.layout()
+        highlight.frame = CGRect(x: bounds.midX - 8, y: bounds.midY - 8, width: 16, height: 16)
+        highlight.mask?.frame = highlight.bounds
+    }
+
+    func setWaiting(_ waiting: Bool) {
+        contentTintColor = waiting ? .controlAccentColor : nil
+        if !waiting {
+            sweep.removeAllAnimations()
+            highlight.removeFromSuperlayer()
+            return
+        }
+        guard sweep.animation(forKey: "waiting") == nil,
+              !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
+              let symbol = image?.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return }
+
+        wantsLayer = true
+        let mask = CALayer()
+        mask.contents = symbol
+        mask.contentsGravity = .resizeAspect
+        highlight.mask = mask
+        sweep.frame = CGRect(x: -12, y: 0, width: 12, height: 16)
+        sweep.colors = [NSColor.clear.cgColor, NSColor.white.cgColor, NSColor.clear.cgColor]
+        sweep.startPoint = CGPoint(x: 0, y: 0.25)
+        sweep.endPoint = CGPoint(x: 1, y: 0.75)
+        if sweep.superlayer == nil { highlight.addSublayer(sweep) }
+        layer?.addSublayer(highlight)
+        needsLayout = true
+        let motion = CABasicAnimation(keyPath: "position.x")
+        motion.fromValue = -6
+        motion.toValue = 22
+        motion.duration = 0.8
+        motion.autoreverses = true
+        motion.repeatCount = .infinity
+        sweep.add(motion, forKey: "waiting")
     }
 }
