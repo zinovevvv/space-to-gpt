@@ -6,6 +6,7 @@ final class QuickChatWindows {
     /// Least recently focused first, so restoring the group also restores its stacking order.
     private var windows: [QuickChatController] = []
     private var isHiding = false
+    private var keepsWindowPreloaded = false
 
     var resetSizeShortcut = Shortcut.loadResetSize() {
         didSet { windows.forEach { $0.resetSizeShortcut = resetSizeShortcut } }
@@ -15,8 +16,10 @@ final class QuickChatWindows {
         didSet { windows.forEach { $0.maximizeShortcut = maximizeShortcut } }
     }
 
+    var hasVisibleWindows: Bool { windows.contains(where: { $0.isVisibleOnActiveSpace }) }
+
     func toggle() {
-        if windows.contains(where: { $0.isVisibleOnActiveSpace }) {
+        if hasVisibleWindows {
             hideAll()
         } else {
             show()
@@ -32,8 +35,22 @@ final class QuickChatWindows {
         front.show()
     }
 
+    func preloadFirstWindow() {
+        keepsWindowPreloaded = true
+        guard windows.isEmpty else { return }
+        makeWindow(request: nil).preload()
+    }
+
     func openWindow(request: URLRequest? = nil) {
+        if request == nil, let first = windows.first, first.isPreloaded {
+            first.show()
+            return
+        }
         for window in windows where !window.isVisibleOnActiveSpace { window.show(focused: false) }
+        makeWindow(request: request).show()
+    }
+
+    private func makeWindow(request: URLRequest?) -> QuickChatController {
         let window = QuickChatController(cascadeFrom: windows.last?.frame, initialRequest: request)
         window.resetSizeShortcut = resetSizeShortcut
         window.maximizeShortcut = maximizeShortcut
@@ -57,7 +74,7 @@ final class QuickChatWindows {
             return windows.last === window
         }
         windows.append(window)
-        window.show()
+        return window
     }
 
     private func cycleWindows(from current: QuickChatController) {
@@ -81,12 +98,13 @@ final class QuickChatWindows {
         if wasFocused && windows.isEmpty { window.hide(restoreFocus: true) }
         window.tearDown()
         if wasFocused { windows.last?.focusIfVisible() }
+        if keepsWindowPreloaded, windows.isEmpty { preloadFirstWindow() }
     }
 
-    func tearDown() {
-        let closing = windows
-        windows.removeAll()
-        closing.forEach { $0.tearDown() }
+    func stopPreloading() {
+        keepsWindowPreloaded = false
+        guard let first = windows.first, first.isPreloaded else { return }
+        close(first)
     }
 
     func signOut() {

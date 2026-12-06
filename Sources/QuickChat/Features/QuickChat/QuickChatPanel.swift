@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import WebKit
 
 /// Floating Quick Chat in the spirit of ChatGPT Classic's companion chat: chatgpt.com in a
@@ -20,6 +21,8 @@ final class QuickChatController: NSObject {
     private let log = Log.make("QuickChat")
     private var panel: QuickChatPanel?
     private var webView: WKWebView?
+    private var attachments: QuickChatAttachments?
+    private(set) var isPreloaded = false
     private var previousApp: NSRunningApplication?
     /// When the panel was last shown / last lost key, and until when a Space switch may not
     /// take its focus (see `spaceDidChange()`).
@@ -63,7 +66,15 @@ final class QuickChatController: NSObject {
         didSet { panel?.maximizeShortcut = maximizeShortcut }
     }
 
+    func preload() {
+        guard panel == nil else { return }
+        isPreloaded = true
+        log.info("Preloading the first ChatGPT window")
+        _ = makePanel()
+    }
+
     func show(focused: Bool = true) {
+        isPreloaded = false
         let panel = self.panel ?? makePanel()
         let front = NSWorkspace.shared.frontmostApplication
         if front?.processIdentifier != ProcessInfo.processInfo.processIdentifier { previousApp = front }
@@ -167,6 +178,8 @@ final class QuickChatController: NSObject {
         let center = NSWorkspace.shared.notificationCenter
         workspaceObservers.forEach { center.removeObserver($0) }
         workspaceObservers.removeAll()
+        attachments?.clear()
+        attachments = nil
         panel?.onClose = nil
         panel?.close()
         webView?.stopLoading()
@@ -178,6 +191,7 @@ final class QuickChatController: NSObject {
     }
 
     func returnToChat() {
+        attachments?.clear()
         webView?.load(URLRequest(url: Self.chatURL))
     }
 
@@ -192,6 +206,7 @@ final class QuickChatController: NSObject {
         panel.onBecomeKey = { [weak self] in self?.onFocus?() }
         panel.onGoBack = { [weak self] in self?.webView?.goBack() }
         panel.onGoForward = { [weak self] in self?.webView?.goForward() }
+        panel.onPasteAttachment = { [weak self] in self?.attachments?.pasteAttachment() ?? false }
         panel.onResignKey = { [weak self] in
             self?.lostKeyAt = .now
             self?.reclaimFocusIfKept()
@@ -200,8 +215,11 @@ final class QuickChatController: NSObject {
         panel.resetSizeShortcut = resetSizeShortcut
         panel.maximizeShortcut = maximizeShortcut
 
-        let header = DraggableView() // drag strip under the transparent title bar
         let webView = makeWebView()
+        let attachmentControls = QuickChatAttachments(
+            webView: webView, initialURL: initialRequest?.url ?? Self.chatURL)
+        attachments = attachmentControls
+        let header = DraggableView(attachments: attachmentControls)
         let stack = NSStackView(views: [header, webView])
         stack.orientation = .vertical
         stack.spacing = 0
@@ -285,8 +303,11 @@ final class QuickChatController: NSObject {
     """
 
     private func focusComposer() {
-        // Best effort: chatgpt.com's composer is a contenteditable #prompt-textarea.
-        webView?.evaluateJavaScript("document.querySelector('#prompt-textarea')?.focus()")
+        webView?.callAsyncJavaScript("""
+            [...document.querySelectorAll(selector)].find(node =>
+                node.isContentEditable && node.getClientRects().length
+            )?.focus();
+            """, arguments: ["selector": QuickChatAttachments.editorSelector], in: nil, in: .defaultClient)
     }
 
     /// chatgpt.com or a subdomain of it (not e.g. "notchatgpt.com").
@@ -418,55 +439,6 @@ extension QuickChatController: WKUIDelegate, WKNavigationDelegate {
 
 }
 
-@MainActor
-private final class QuickChatDownloads: NSObject, WKDownloadDelegate {
-    static let shared = QuickChatDownloads()
-
-    private let log = Log.make("QuickChat")
-    private var downloadDestinations: [ObjectIdentifier: URL] = [:]
-
-    /// ~/Downloads/<name>, or "<name> 2", "<name> 3", … if that already exists (Finder-style).
-    private func uniqueDownloadURL(suggestedFilename: String) -> URL {
-        let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask)[0]
-        var name = (suggestedFilename as NSString).lastPathComponent
-            .replacingOccurrences(of: ":", with: "-")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        if name.isEmpty || name.hasPrefix(".") { name = "download" + name }
-        let base = (name as NSString).deletingPathExtension
-        let ext = (name as NSString).pathExtension
-        var candidate = downloads.appendingPathComponent(name)
-        var n = 2
-        while downloadDestinations.values.contains(candidate) || FileManager.default.fileExists(atPath: candidate.path) {
-            let numbered = "\(base) \(n)" + (ext.isEmpty ? "" : ".\(ext)")
-            candidate = downloads.appendingPathComponent(numbered)
-            n += 1
-        }
-        return candidate
-    }
-
-
-    /// Saves straight to ~/Downloads under a unique name (like Safari): no modal sheet on the
-    /// floating panel, which may be hidden by the time a slow download asks for a destination.
-    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse,
-                  suggestedFilename: String, completionHandler: @escaping @MainActor (URL?) -> Void) {
-        let destination = uniqueDownloadURL(suggestedFilename: suggestedFilename)
-        downloadDestinations[ObjectIdentifier(download)] = destination
-        log.info("Downloading to \(destination.path, privacy: .public)")
-        completionHandler(destination)
-    }
-
-    func downloadDidFinish(_ download: WKDownload) {
-        guard let destination = downloadDestinations.removeValue(forKey: ObjectIdentifier(download)) else { return }
-        NSWorkspace.shared.activateFileViewerSelecting([destination])
-    }
-
-    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
-        downloadDestinations.removeValue(forKey: ObjectIdentifier(download))
-        log.error("Download failed: \(error.localizedDescription, privacy: .public)")
-        NSSound.beep()
-    }
-}
-
 // MARK: - Panel
 
 final class QuickChatPanel: NSPanel {
@@ -486,6 +458,7 @@ final class QuickChatPanel: NSPanel {
     /// ⌘[ / ⌘] while the panel is key: the browsers' Back and Forward.
     var onGoBack: (() -> Void)?
     var onGoForward: (() -> Void)?
+    var onPasteAttachment: (() -> Bool)?
 
     override func becomeKey() {
         super.becomeKey()
@@ -695,7 +668,8 @@ final class QuickChatPanel: NSPanel {
     /// Catches the panel's local shortcuts before the web view sees them. Done here rather
     /// than in `performKeyEquivalent` so combos without ⌘ (e.g. ⌥R, F5) work too.
     override func sendEvent(_ event: NSEvent) {
-        if event.type == .keyDown, handleWindowCommand(event) || handleLocalShortcut(event) { return }
+        if event.type == .keyDown,
+           handleAttachmentPaste(event) || handleWindowCommand(event) || handleLocalShortcut(event) { return }
         super.sendEvent(event)
     }
 
@@ -717,12 +691,23 @@ final class QuickChatPanel: NSPanel {
         return true
     }
 
+    private func handleAttachmentPaste(_ event: NSEvent) -> Bool {
+        guard attachedSheet == nil,
+              event.modifierFlags.intersection([.command, .option, .control, .shift]) == .command else { return false }
+        let key = event.charactersIgnoringModifiers?.lowercased() ?? ""
+        let isLatinLetter = key.utf8.count == 1 && key.utf8.contains { (97...122).contains($0) }
+        guard key == "v" || (!isLatinLetter && event.keyCode == kVK_ANSI_V) else { return false }
+        return onPasteAttachment?() ?? false
+    }
+
     /// Handle window and navigation shortcuts before the web view claims the key equivalent.
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if handleWindowCommand(event) { return true }
-        if handleLocalShortcut(event) { return true }
+        if handleAttachmentPaste(event) || handleWindowCommand(event) || handleLocalShortcut(event) { return true }
         if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command {
             switch event.charactersIgnoringModifiers {
+            case ",":
+                (NSApp.delegate as? AppDelegate)?.showSettings()
+                return true
             case "[": onGoBack?(); return true
             case "]": onGoForward?(); return true
             default: break
@@ -734,6 +719,32 @@ final class QuickChatPanel: NSPanel {
 
 /// Header strip that drags the window; a double-click on it acts like one on the title bar.
 private final class DraggableView: NSView {
+    private let attachments: QuickChatAttachments
+
+    init(attachments: QuickChatAttachments) {
+        self.attachments = attachments
+        super.init(frame: .zero)
+        registerForDraggedTypes([.fileURL])
+        attachments.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(attachments)
+        NSLayoutConstraint.activate([
+            attachments.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+            attachments.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 70),
+            attachments.centerYAnchor.constraint(equalTo: centerYAnchor),
+        ])
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
+    override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        attachments.draggingEntered(sender)
+    }
+
+    override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {
+        attachments.performDragOperation(sender)
+    }
+
     override var mouseDownCanMoveWindow: Bool { true }
 
     override func mouseDown(with event: NSEvent) {

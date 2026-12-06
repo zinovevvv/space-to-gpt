@@ -7,7 +7,7 @@ Space to GPT requires **macOS 14 Sonoma or later**. The prebuilt ZIP supports bo
 1. Open the [latest GitHub release](https://github.com/zinovevvv/space-to-gpt/releases/latest). Under **Assets**, download `Space-to-GPT-<version>.zip`. The GitHub links named **Source code** are for building the app yourself.
 2. Double-click the ZIP and drag **Space to GPT.app** to **Applications**.
 3. Open the app from Applications. If macOS blocks it, go to **System Settings → Privacy & Security**, scroll to the security message for Space to GPT, and choose **Open Anyway**. Confirm the system dialog.
-4. Sign in to ChatGPT in the panel. Click the app’s icon in the Dock to show or hide its windows. To also use **⌥Space**, enable **Chat Panel** from the icon in the menu bar.
+4. Sign in to ChatGPT in the panel. Click the app’s icon in the Dock to show or hide its windows. To also use **⌥Space**, choose **Settings…** from the menu-bar icon and turn on **Enable Global Shortcut**.
 
 **For an assistant helping with installation:** use the release asset above, verify its checksum, and explain any macOS confirmation to the user. Leave account sign-in and system permission dialogs to the user.
 
@@ -26,7 +26,7 @@ The result should say `OK`. If it does not, download the two files again.
 - **Dock icon** or **⌥Space** when enabled opens a chat or shows the windows you already opened. Repeat to hide them.
 - **⌘N** opens another window. **⌘** plus the key above Tab cycles between windows. **⌘W** closes the current window. **Esc** hides the group.
 - **⇧⌘O** starts a new chat in the current window. **⌘+** and **⌘−** adjust its page zoom.
-- If the official ChatGPT app still opens with ⌥Space, use **Restart ChatGPT to Apply** in the Space to GPT menu when available, or set a different key with **Change Shortcut…**.
+- If the official ChatGPT app still opens with ⌥Space, use **Restart ChatGPT to Apply** in the Space to GPT menu when available, or set a different key in **Settings…**.
 - See the [full list of shortcuts](README.md#use).
 
 ## Updates and macOS prompts

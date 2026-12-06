@@ -35,6 +35,7 @@ rm -rf "${APP}"
 mkdir -p "${APP}/Contents/MacOS" "${APP}/Contents/Resources"
 cp "${BIN_DIR}/QuickChat" "${APP}/Contents/MacOS/${EXECUTABLE}"
 cp Resources/AppIcon.icns "${APP}/Contents/Resources/AppIcon.icns" # regenerate with scripts/make-icon.sh
+cp Resources/MenuBarIcon.png Resources/MenuBarIcon@2x.png "${APP}/Contents/Resources/"
 cp LICENSE "${APP}/Contents/Resources/LICENSE"
 
 cat > "${APP}/Contents/Info.plist" <<PLIST

@@ -22,7 +22,7 @@ final class ShortcutRecorderWindow: NSObject, NSWindowDelegate {
 
     /// `miniShortcut`: Show Mini's current shortcut, shown as a hint (picking it turns Show Mini off).
     /// `resetSize`, `maximize`: the current local shortcuts. All three shortcuts stay distinct.
-    func show(current: Shortcut, resetSize: Shortcut, maximize: Shortcut, miniShortcut: String?,
+    func show(current: Shortcut, resetSize: Shortcut, maximize: Shortcut, miniShortcut: String?, options: SettingsOptions,
               onChange: @escaping (Shortcut) -> Void,
               onResetSizeChange: @escaping (Shortcut) -> Void,
               onMaximizeChange: @escaping (Shortcut) -> Void,
@@ -46,10 +46,11 @@ final class ShortcutRecorderWindow: NSObject, NSWindowDelegate {
         }
         showRules()
 
+        hint.isHidden = miniShortcut == nil
         hint.stringValue = miniShortcut.map {
-            "ChatGPT's Show Mini uses \($0).\nChoosing the same shortcut turns Show Mini off while Space to GPT is on."
-        } ?? "ChatGPT's Show Mini has no shortcut,\nso any shortcut is free."
-        let window = self.window ?? makeWindow()
+            "ChatGPT's Show Mini uses \($0). Sharing the shortcut turns Show Mini off while the global shortcut is enabled."
+        } ?? ""
+        let window = self.window ?? makeWindow(options: options)
         self.window = window
         // Size to content (the hint text may differ between opens); width stays 424.
         if let content = window.contentView {
@@ -59,7 +60,7 @@ final class ShortcutRecorderWindow: NSObject, NSWindowDelegate {
         NSApp.activate()
         window.center()
         window.makeKeyAndOrderFront(nil)
-        window.makeFirstResponder(recorder)
+        window.makeFirstResponder(nil)
     }
 
     func close() { window?.close() }
@@ -79,7 +80,7 @@ final class ShortcutRecorderWindow: NSObject, NSWindowDelegate {
     private static let reserved: [(key: String, modifiers: Int, name: String)] = [
         ("X", cmdKey, "Cut"), ("C", cmdKey, "Copy"), ("V", cmdKey, "Paste"),
         ("V", cmdKey | optionKey | shiftKey, "Paste and Match Style"), ("A", cmdKey, "Select All"),
-        ("Z", cmdKey, "Undo"), ("Z", cmdKey | shiftKey, "Redo"), ("Q", cmdKey, "Quit"),
+        ("Z", cmdKey, "Undo"), ("Z", cmdKey | shiftKey, "Redo"), ("Q", cmdKey, "Quit"), (",", cmdKey, "Settings"),
         ("[", cmdKey, "Back"), ("]", cmdKey, "Forward"),
     ]
 
@@ -100,15 +101,18 @@ final class ShortcutRecorderWindow: NSObject, NSWindowDelegate {
         return "\(new.displayString) is already \(name).\nPick another combo, or change that one first."
     }
 
-    private func makeWindow() -> NSWindow {
+    private func makeWindow(options: SettingsOptions) -> NSWindow {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 424, height: 292), // refit in show()
                               styleMask: [.titled, .closable], backing: .buffered, defer: false)
-        window.title = "Space to GPT Shortcuts"
+        window.title = "Space to GPT Settings"
         window.isReleasedWhenClosed = false
         window.level = .floating
         window.delegate = self
 
-        let label = Self.sectionLabel("Space to GPT", detail: "Opens Space to GPT from any app.")
+        let label = Self.sectionLabel("Shortcuts", detail: "")
+        recorder.setAccessibilityLabel("Global shortcut")
+        resetSizeRecorder.setAccessibilityLabel("Reset Window Size")
+        maximizeRecorder.setAccessibilityLabel("Maximize / Restore Size")
         let reset = NSButton(title: "Reset to ⌥Space", target: self, action: #selector(resetToDefault))
         let row = NSStackView(views: [recorder, reset])
         let resetSizeLabel = Self.sectionLabel("Reset Window Size",
@@ -129,8 +133,8 @@ final class ShortcutRecorderWindow: NSObject, NSWindowDelegate {
         let done = NSButton(title: "Done", target: self, action: #selector(finish))
         done.keyEquivalent = "\r"
         let buttons = NSStackView(views: [NSView(), done])
-        let stack = NSStackView(views: [label, row, hint, resetSizeLabel, resetSizeRow,
-                                        maximizeLabel, maximizeRow, rules, buttons])
+        let stack = NSStackView(views: [label, options.shortcutToggles, row, hint, resetSizeLabel, resetSizeRow,
+                                        maximizeLabel, maximizeRow, rules, options, buttons])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 12
@@ -140,7 +144,7 @@ final class ShortcutRecorderWindow: NSObject, NSWindowDelegate {
         stack.setCustomSpacing(18, after: maximizeRow)
         stack.edgeInsets = NSEdgeInsets(top: 16, left: 20, bottom: 16, right: 20)
         row.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -40).isActive = true
-        for view in [resetSizeRow, maximizeRow, rules, hint, buttons] {
+        for view in [resetSizeRow, maximizeRow, rules, hint, options, buttons] {
             view.widthAnchor.constraint(equalTo: row.widthAnchor).isActive = true
         }
         // Wrap at a fixed width so the fitted height is deterministic.

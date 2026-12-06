@@ -8,7 +8,7 @@ import AppKit
 @MainActor
 final class QuickChatFeature: Feature {
     let id = "miniChat" // pre-rename id; persisted, keep
-    var title: String { "Chat Panel" }
+    var title: String { "Enable Global Shortcut" }
     private(set) var isEnabled = false
 
     private let log = Log.make("QuickChat")
@@ -32,15 +32,15 @@ final class QuickChatFeature: Feature {
             throw error
         }
         isEnabled = true
+        if recorder.isOpen { suspendHotKey() }
+        chat.preloadFirstWindow()
         log.info("Enabled with shortcut \(self.shortcut.displayString, privacy: .public)")
     }
 
     func disable() {
-        isEnabled = false // first: closing the recorder below must not re-register the hotkey
-        hotKey?.unregister()
-        hotKey = nil
-        recorder.close()
-        chat.tearDown()
+        isEnabled = false
+        suspendHotKey()
+        chat.stopPreloading()
         try? showMini.set(.quickChatShortcut, active: false)
         log.info("Disabled")
     }
@@ -54,33 +54,24 @@ final class QuickChatFeature: Feature {
 
     func toggleWindows() { chat.toggle() }
 
-    // MARK: Menu
+    var hasVisibleWindows: Bool { chat.hasVisibleWindows }
+    var shortcutLabel: String? { isEnabled ? shortcut.displayString : nil }
+    func openWindow() { chat.openWindow() }
+    func signOut() { chat.signOut() }
 
-    private var takesMiniShortcut: Bool { showMini.reasons.contains(.quickChatShortcut) }
-
-    func menuItems() -> [NSMenuItem] {
-        guard isEnabled else { return [] }
-        var items: [NSMenuItem] = [
-            ActionMenuItem("New Space to GPT Window") { [weak self] in
-                self?.chat.openWindow()
-            },
-            ActionMenuItem("Change Shortcut… (\(shortcut.displayString))") { [weak self] in self?.editShortcut() },
-            ActionMenuItem("Sign Out of Space to GPT") { [weak self] in self?.chat.signOut() },
-        ]
-        if takesMiniShortcut, let restart = showMini.restartMenuItem() { items.insert(restart, at: 0) }
-        return items
+    private func suspendHotKey() {
+        hotKey?.unregister()
+        hotKey = nil
     }
 
-    private func editShortcut() {
-        // Already open: keep that session, whose `previous` is the saved shortcut to revert to.
+    func showSettings(options: SettingsOptions) {
         if recorder.isOpen { return recorder.bringToFront() }
-        hotKey?.unregister() // so the current shortcut can be pressed in the recorder
-        hotKey = nil
+        suspendHotKey()
         let previous = shortcut
         let previousResetSize = chat.resetSizeShortcut
         let previousMaximize = chat.maximizeShortcut
         recorder.show(current: shortcut, resetSize: chat.resetSizeShortcut, maximize: chat.maximizeShortcut,
-                      miniShortcut: showMini.userShortcutDescription, onChange: { [weak self] new in
+                      miniShortcut: showMini.userShortcutDescription, options: options, onChange: { [weak self] new in
             self?.shortcut = new
         }, onResetSizeChange: { [weak self] new in
             self?.chat.resetSizeShortcut = new
@@ -113,6 +104,7 @@ final class QuickChatFeature: Feature {
                     self.chat.maximizeShortcut = previousMaximize
                     previousMaximize.saveAsMaximize()
                 }
+                self.shortcut.save()
                 try? self.registerHotKey()
                 NSApp.activate()
                 NSAlert(error: error).runModal()

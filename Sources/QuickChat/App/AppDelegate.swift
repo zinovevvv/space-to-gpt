@@ -21,6 +21,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         manager.start()
     }
 
+    @objc func showSettings() { menuController?.showSettings() }
+
     func applicationOpenUntitledFile(_ sender: NSApplication) -> Bool {
         manager.chatPanel.showWindows()
         return true
